@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="われわれ - スタッフサポートアプリ">
+    <title>われわれ | スタッフサポート</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+    <style>
+        /* Goals Section - Simple text box */
+        .goals-box {
+            background: var(--color-surface);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-lg);
+        }
+
+        .goal-item {
+            display: flex;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) 0;
+            font-size: var(--font-size-base);
+            line-height: 1.6;
+            color: var(--color-text-primary);
+        }
+
+        .goal-item__number {
+            color: var(--color-text-muted);
+            flex-shrink: 0;
+        }
+
+        /* Roles Section - Table-like layout */
+        .roles-table {
+            background: var(--color-surface);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .role-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--spacing-md);
+            border-bottom: 1px solid var(--color-border-light);
+        }
+
+        .role-row:last-child {
+            border-bottom: none;
+        }
+
+        .role-row__name {
+            font-size: var(--font-size-base);
+            color: var(--color-text-primary);
+        }
+
+        .role-row__avatars {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+
+        .role-row__avatars .avatar {
+            width: 32px;
+            height: 32px;
+            font-size: var(--font-size-xs);
+        }
+
+        .role-row__desc {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-muted);
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+
+        /* 2-column layout for wider screens */
+        @media (min-width: 480px) {
+            .roles-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0;
+            }
+
+            .roles-grid .role-row {
+                border-right: 1px solid var(--color-border-light);
+            }
+
+            .roles-grid .role-row:nth-child(2n) {
+                border-right: none;
+            }
+
+            /* Adjust bottom borders for grid layout */
+            .roles-grid .role-row:nth-last-child(-n+2) {
+                border-bottom: none;
+            }
+        }
+    </style>
+
+<body>
+    <div class="page-container">
+        <!-- Header -->
+        <header class="header">
+            <button class="hamburger-btn" id="hamburgerBtn" aria-label="メニューを開く">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <h1 class="header-title">われわれ</h1>
+            <div class="header-action" style="visibility: hidden;">
+                <span></span>
+            </div>
+        </header>
+
+        <!-- Menu Overlay -->
+        <div class="menu-overlay" id="menuOverlay"></div>
+
+        <!-- Slide Menu -->
+        <nav class="slide-menu" id="slideMenu">
+            <div class="menu-header">
+                <h2>メニュー</h2>
+            </div>
+            <ul class="menu-nav">
+                <li>
+                    <a href="home.html" class="menu-item">
+                        <span class="menu-icon">📢</span>
+                        <span>ホーム・お知らせ</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="manual.html" class="menu-item">
+                        <span class="menu-icon">📖</span>
+                        <span>マニュアル</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="inventory.html" class="menu-item">
+                        <span class="menu-icon">📦</span>
+                        <span>在庫管理</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="about.html" class="menu-item active">
+                        <span class="menu-icon">👥</span>
+                        <span>われわれ</span>
+                    </a>
+                </li>
+                <li class="admin-menu-item" style="display: none;">
+                    <a href="admin/dashboard.html" class="menu-item">
+                        <span class="menu-icon">⚙️</span>
+                        <span>管理画面</span>
+                    </a>
+                </li>
+                <li class="menu-divider"></li>
+                <li>
+                    <a href="#" class="menu-item" onclick="handleLogout(); return false;">
+                        <span class="menu-icon">🚪</span>
+                        <span>ログアウト</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="page-content">
+            <div class="container">
+                <!-- Mission/Message Section -->
+                <section class="about-section">
+                    <div class="about-message" id="aboutMessage">
+                        <!-- Message will be rendered here -->
+                    </div>
+                </section>
+
+                <!-- Goals Section -->
+                <section class="about-section">
+                    <h3 class="about-section__title">目標</h3>
+                    <div id="goalsList" class="goals-box">
+                        <!-- Goals will be rendered here -->
+                    </div>
+                </section>
+
+                <!-- Roles Section -->
+                <section class="about-section">
+                    <h3 class="about-section__title">担当者一覧</h3>
+                    <div id="rolesList" class="roles-table roles-grid">
+                        <!-- Roles will be rendered here -->
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/mock-data.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        function renderAbout() {
+            const aboutData = window.AppData.about;
+
+            // Render message
+            document.getElementById('aboutMessage').innerHTML =
+                aboutData.message.replace(/\n\n/g, '<br><br>');
+
+            // Render goals - Display as free-form text with line breaks preserved
+            const goalsText = aboutData.goals || '';
+            document.getElementById('goalsList').innerHTML =
+                goalsText.replace(/\n/g, '<br>');
+
+            // Render roles - Table-like layout with optional description
+            document.getElementById('rolesList').innerHTML = aboutData.roles.map(role => {
+                const assignee = window.AppData.helpers.getStaffById(role.assigneeId);
+                const descHtml = role.description ? `<div class="role-row__desc">${role.description}</div>` : '';
+                return `
+                    <div class="role-row">
+                        <div>
+                            <span class="role-row__name">${role.name}</span>
+                            ${descHtml}
+                        </div>
+                        <div class="role-row__avatars">
+                            <div class="avatar">${assignee.initial}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', renderAbout);
+    </script>
+</body>
+
+</html>

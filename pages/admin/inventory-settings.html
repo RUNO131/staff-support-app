@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="在庫設定 - スタッフサポートアプリ">
+    <title>在庫設定 | スタッフサポート</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../../css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <style>
+        .section {
+            background: var(--color-surface);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .section__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .section__title {
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        /* Category List */
+        .category-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+        }
+
+        .category-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--color-bg);
+            border-radius: var(--radius-md);
+            cursor: grab;
+        }
+
+        .category-item:active {
+            cursor: grabbing;
+        }
+
+        .category-item.sortable-ghost {
+            opacity: 0.4;
+        }
+
+        .drag-handle {
+            color: var(--color-text-muted);
+            font-size: 1.2rem;
+            cursor: grab;
+        }
+
+        .category-item__name {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .category-item__name input {
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            padding: var(--spacing-xs);
+            width: 100%;
+        }
+
+        .action-btn {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-sm);
+            font-size: var(--font-size-xs);
+            cursor: pointer;
+        }
+
+        .action-btn--delete {
+            background: var(--color-danger);
+            color: white;
+        }
+
+        /* Product List */
+        .product-category {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .product-category__title {
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            padding: var(--spacing-sm);
+            background: var(--color-bg-secondary);
+            border-left: 3px solid var(--color-accent);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .product-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+        }
+
+        .product-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--color-bg);
+            border-radius: var(--radius-md);
+            cursor: grab;
+        }
+
+        .product-item:active {
+            cursor: grabbing;
+        }
+
+        .product-item.sortable-ghost {
+            opacity: 0.4;
+        }
+
+        .product-item__name {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .product-item__category {
+            font-size: var(--font-size-xs);
+        }
+
+        .product-item__category select {
+            padding: var(--spacing-xs);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+        }
+
+        /* Product threshold settings */
+        .product-item__threshold-toggle {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            font-size: var(--font-size-xs);
+            background: var(--color-surface);
+            cursor: pointer;
+            color: var(--color-accent);
+        }
+
+        .product-item__threshold-settings {
+            display: none;
+            padding: var(--spacing-sm);
+            margin-top: var(--spacing-xs);
+            background: var(--color-bg-secondary);
+            border-radius: var(--radius-sm);
+        }
+
+        .product-item__threshold-settings.open {
+            display: block;
+        }
+
+        .threshold-row {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .threshold-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .threshold-label {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-secondary);
+            min-width: 80px;
+        }
+
+        .threshold-input {
+            width: 60px;
+            padding: var(--spacing-xs);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            font-size: var(--font-size-sm);
+            text-align: center;
+        }
+
+        .threshold-unit {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-muted);
+        }
+
+        .product-item-wrapper {
+            margin-bottom: var(--spacing-xs);
+        }
+
+        /* Add Form */
+        .add-form {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-md);
+            padding-top: var(--spacing-md);
+            border-top: 1px solid var(--color-border-light);
+        }
+
+        .add-form input {
+            flex: 1;
+            padding: var(--spacing-sm);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+        }
+
+        .add-form button {
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--color-accent);
+            color: white;
+            border-radius: var(--radius-md);
+            white-space: nowrap;
+        }
+
+        /* Tab Navigation */
+        .tabs {
+            display: flex;
+            gap: var(--spacing-xs);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .tab-btn {
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            background: var(--color-border-light);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .tab-btn.active {
+            background: var(--color-accent);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 権限設定パネル */
+        .permission-panel {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .permission-panel__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .permission-panel__title {
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            color: var(--color-text-secondary);
+        }
+
+        .permission-panel__toggle {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-muted);
+        }
+
+        .permission-panel__content {
+            display: none;
+            margin-top: var(--spacing-md);
+            padding-top: var(--spacing-md);
+            border-top: 1px solid var(--color-border-light);
+        }
+
+        .permission-panel.open .permission-panel__content {
+            display: block;
+        }
+
+        .permission-section {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .permission-section__label {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-muted);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .permission-checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+        }
+
+        .permission-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: var(--font-size-sm);
+            cursor: pointer;
+        }
+
+        .permission-save-btn {
+            width: 100%;
+            padding: var(--spacing-sm);
+            background: var(--color-accent);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: var(--font-size-sm);
+            cursor: pointer;
+            margin-top: var(--spacing-sm);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-container">
+        <header class="header">
+            <button class="header-action" onclick="window.location.href='dashboard.html'" aria-label="戻る">←</button>
+            <h1 class="header-title">在庫設定</h1>
+            <div class="header-action" style="visibility: hidden;"><span></span></div>
+        </header>
+
+        <main class="page-content">
+            <div class="container">
+                <!-- Permission Settings Panel -->
+                <div class="permission-panel" id="permissionPanel">
+                    <div class="permission-panel__header" onclick="togglePermissionPanel()">
+                        <span class="permission-panel__title">⚙ 編集権限設定</span>
+                        <span class="permission-panel__toggle" id="permToggle">▼ 開く</span>
+                    </div>
+                    <div class="permission-panel__content">
+                        <div class="permission-section">
+                            <div class="permission-section__label">グループで許可</div>
+                            <div class="permission-checkbox-group" id="roleCheckboxes">
+                                <label class="permission-checkbox"><input type="checkbox" value="all"> スタッフ全員</label>
+                                <label class="permission-checkbox"><input type="checkbox" value="manager">
+                                    店長・マネージャー</label>
+                                <label class="permission-checkbox"><input type="checkbox" value="staff"> スタッフ</label>
+                            </div>
+                        </div>
+                        <div class="permission-section">
+                            <div class="permission-section__label">個人で許可</div>
+                            <div class="permission-checkbox-group" id="userCheckboxes"></div>
+                        </div>
+                        <button class="permission-save-btn" onclick="savePermissions()">保存</button>
+                    </div>
+                </div>
+
+                <!-- Tab Navigation -->
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('categories')">カテゴリー管理</button>
+                    <button class="tab-btn" onclick="switchTab('products')">商品管理</button>
+                </div>
+
+                <!-- カテゴリー管理タブ -->
+                <div id="categoriesTab" class="tab-content active">
+                    <div class="section">
+                        <div class="section__header">
+                            <h3 class="section__title">カテゴリー一覧</h3>
+                            <span
+                                style="font-size: var(--font-size-xs); color: var(--color-text-muted);">ドラッグで並び替え</span>
+                        </div>
+                        <div class="category-list" id="categoryList">
+                            <!-- Categories will be rendered here -->
+                        </div>
+                        <div class="add-form">
+                            <input type="text" id="newCategoryName" placeholder="新しいカテゴリー名">
+                            <button onclick="addCategory()">追加</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 商品管理タブ -->
+                <div id="productsTab" class="tab-content">
+                    <div class="section">
+                        <div class="section__header">
+                            <h3 class="section__title">商品並び替え</h3>
+                            <span
+                                style="font-size: var(--font-size-xs); color: var(--color-text-muted);">ドラッグで並び替え</span>
+                        </div>
+                        <div id="productsByCategory">
+                            <!-- Products grouped by category -->
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3 class="section__title">商品を追加</h3>
+                        <div
+                            style="display: flex; flex-direction: column; gap: var(--spacing-sm); margin-top: var(--spacing-md);">
+                            <input type="text" id="newProductName" class="form-input" placeholder="商品名">
+                            <div style="display: flex; gap: var(--spacing-sm);">
+                                <select id="newProductCategory" class="form-select" style="flex: 1;"></select>
+                                <input type="text" id="newProductUnit" class="form-input" placeholder="単位"
+                                    style="width: 80px;">
+                            </div>
+                            <button class="btn btn--primary" onclick="addProduct()">商品を追加</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/mock-data.js"></script>
+    <script>
+        let categoryEditId = null;
+
+        function checkAccess() {
+            if (!window.AppAuth.isLoggedIn() || !window.AppAuth.isAdmin()) {
+                window.location.href = '../home.html';
+                return false;
+            }
+            return true;
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            document.querySelector(`[onclick="switchTab('${tabName}')"]`).classList.add('active');
+            document.getElementById(`${tabName}Tab`).classList.add('active');
+
+            if (tabName === 'products') {
+                renderProducts();
+                populateCategorySelect();
+            }
+        }
+
+        // ========== Category Management ==========
+        function renderCategories() {
+            const container = document.getElementById('categoryList');
+            const categories = window.AppData.helpers.getAllCategories();
+
+            container.innerHTML = categories.map(cat => `
+                <div class="category-item" data-id="${cat.id}">
+                    <span class="drag-handle">☰</span>
+                    <span class="category-item__name" id="catName-${cat.id}">${cat.name}</span>
+                    <button class="action-btn" onclick="editCategory(${cat.id})">編集</button>
+                    <button class="action-btn action-btn--delete" onclick="deleteCategory(${cat.id})">削除</button>
+                </div>
+            `).join('');
+
+            // Initialize Sortable
+            new Sortable(container, {
+                animation: 150,
+                handle: '.drag-handle',
+                ghostClass: 'sortable-ghost',
+                onEnd: function (evt) {
+                    updateCategoryOrder();
+                }
+            });
+        }
+
+        function updateCategoryOrder() {
+            const items = document.querySelectorAll('#categoryList .category-item');
+            items.forEach((item, index) => {
+                const id = parseInt(item.dataset.id);
+                const cat = window.AppData.inventoryCategories.find(c => c.id === id);
+                if (cat) cat.order = index + 1;
+            });
+        }
+
+        function addCategory() {
+            const input = document.getElementById('newCategoryName');
+            const name = input.value.trim();
+            if (!name) return;
+
+            const maxId = Math.max(0, ...window.AppData.inventoryCategories.map(c => c.id));
+            const maxOrder = Math.max(0, ...window.AppData.inventoryCategories.map(c => c.order));
+
+            window.AppData.inventoryCategories.push({
+                id: maxId + 1,
+                name: name,
+                order: maxOrder + 1
+            });
+
+            input.value = '';
+            renderCategories();
+        }
+
+        function editCategory(id) {
+            const nameEl = document.getElementById(`catName-${id}`);
+            const cat = window.AppData.inventoryCategories.find(c => c.id === id);
+            if (!cat) return;
+
+            const newName = prompt('カテゴリー名を入力', cat.name);
+            if (newName && newName.trim()) {
+                cat.name = newName.trim();
+                renderCategories();
+            }
+        }
+
+        function deleteCategory(id) {
+            const cat = window.AppData.inventoryCategories.find(c => c.id === id);
+            if (!cat) return;
+
+            // Check if category has products
+            const hasProducts = window.AppData.inventory.some(p => p.categoryId === id && !p.isDeleted);
+            if (hasProducts) {
+                alert('このカテゴリーには商品が登録されています。先に商品を移動または削除してください。');
+                return;
+            }
+
+            if (confirm(`「${cat.name}」を削除しますか？`)) {
+                const index = window.AppData.inventoryCategories.findIndex(c => c.id === id);
+                if (index > -1) {
+                    window.AppData.inventoryCategories.splice(index, 1);
+                    renderCategories();
+                }
+            }
+        }
+
+        // ========== Product Management ==========
+        function renderProducts() {
+            const container = document.getElementById('productsByCategory');
+            const categorizedInventory = window.AppData.helpers.getInventoryByCategory();
+
+            container.innerHTML = categorizedInventory.map(cat => {
+                if (cat.items.length === 0) {
+                    return `
+                        <div class="product-category">
+                            <div class="product-category__title">${cat.name}</div>
+                            <div class="product-list" data-category-id="${cat.id}">
+                                <div style="padding: var(--spacing-sm); color: var(--color-text-muted); font-size: var(--font-size-sm);">商品がありません</div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="product-category">
+                        <div class="product-category__title">${cat.name}</div>
+                        <div class="product-list" data-category-id="${cat.id}">
+                            ${cat.items.map(item => `
+                                <div class="product-item-wrapper">
+                                    <div class="product-item" data-id="${item.id}">
+                                        <span class="drag-handle">☰</span>
+                                        <span class="product-item__name">${item.name}</span>
+                                        <button class="product-item__threshold-toggle" onclick="toggleThreshold(${item.id})">閾値</button>
+                                        <button class="action-btn action-btn--delete" onclick="deleteProduct(${item.id})">削除</button>
+                                    </div>
+                                    <div class="product-item__threshold-settings" id="threshold-${item.id}">
+                                        <div class="threshold-row">
+                                            <span class="threshold-label">閾値 少ない</span>
+                                            <input type="number" class="threshold-input" id="thresholdLow-${item.id}" 
+                                                   value="${item.thresholdLow || 5}" min="0" 
+                                                   onchange="updateThreshold(${item.id}, 'low', this.value)">
+                                            <span class="threshold-unit">${item.unit}</span>
+                                        </div>
+                                        <div class="threshold-row">
+                                            <span class="threshold-label">閾値 要発注</span>
+                                            <input type="number" class="threshold-input" id="thresholdCritical-${item.id}" 
+                                                   value="${item.thresholdCritical || 2}" min="0" 
+                                                   onchange="updateThreshold(${item.id}, 'critical', this.value)">
+                                            <span class="threshold-unit">${item.unit}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Initialize Sortable for each category list
+            document.querySelectorAll('.product-list').forEach(list => {
+                new Sortable(list, {
+                    animation: 150,
+                    handle: '.drag-handle',
+                    ghostClass: 'sortable-ghost',
+                    group: 'products', // Allow cross-category drag
+                    onEnd: function (evt) {
+                        updateProductOrder(evt);
+                    }
+                });
+            });
+        }
+
+        function updateProductOrder(evt) {
+            // Update category if moved to different list
+            const productId = parseInt(evt.item.dataset.id);
+            const newCategoryId = parseInt(evt.to.dataset.categoryId);
+            const product = window.AppData.inventory.find(p => p.id === productId);
+
+            if (product) {
+                product.categoryId = newCategoryId;
+            }
+
+            // Update order within each category
+            document.querySelectorAll('.product-list').forEach(list => {
+                const categoryId = parseInt(list.dataset.categoryId);
+                const items = list.querySelectorAll('.product-item');
+                items.forEach((item, index) => {
+                    const id = parseInt(item.dataset.id);
+                    const product = window.AppData.inventory.find(p => p.id === id);
+                    if (product) {
+                        product.orderInCategory = index + 1;
+                    }
+                });
+            });
+        }
+
+        function populateCategorySelect() {
+            const select = document.getElementById('newProductCategory');
+            const categories = window.AppData.helpers.getAllCategories();
+            select.innerHTML = categories.map(cat =>
+                `<option value="${cat.id}">${cat.name}</option>`
+            ).join('');
+        }
+
+        function addProduct() {
+            const name = document.getElementById('newProductName').value.trim();
+            const categoryId = parseInt(document.getElementById('newProductCategory').value);
+            const unit = document.getElementById('newProductUnit').value.trim() || '個';
+
+            if (!name) {
+                alert('商品名を入力してください');
+                return;
+            }
+
+            // Get max order in category
+            const categoryItems = window.AppData.inventory.filter(p => p.categoryId === categoryId && !p.isDeleted);
+            const maxOrder = categoryItems.length > 0
+                ? Math.max(...categoryItems.map(p => p.orderInCategory || 0))
+                : 0;
+
+            const maxId = Math.max(0, ...window.AppData.inventory.map(p => p.id));
+
+            window.AppData.inventory.push({
+                id: maxId + 1,
+                name: name,
+                categoryId: categoryId,
+                orderInCategory: maxOrder + 1,
+                count: 0,
+                unit: unit,
+                thresholdLow: 5,
+                thresholdCritical: 2,
+                orderQuantity: 10,
+                orderStatus: 'arrived',
+                orderStatusUpdatedAt: null,
+                isDeleted: false
+            });
+
+            document.getElementById('newProductName').value = '';
+            document.getElementById('newProductUnit').value = '';
+            renderProducts();
+        }
+
+        function deleteProduct(id) {
+            const product = window.AppData.inventory.find(p => p.id === id);
+            if (product && confirm(`「${product.name}」を削除しますか？`)) {
+                product.isDeleted = true;
+                renderProducts();
+            }
+        }
+
+        // Threshold settings functions
+        function toggleThreshold(productId) {
+            const settingsEl = document.getElementById(`threshold-${productId}`);
+            if (settingsEl) {
+                settingsEl.classList.toggle('open');
+            }
+        }
+
+        function updateThreshold(productId, type, value) {
+            const product = window.AppData.inventory.find(p => p.id === productId);
+            if (product) {
+                const numValue = parseInt(value) || 0;
+                if (type === 'low') {
+                    product.thresholdLow = numValue;
+                } else if (type === 'critical') {
+                    product.thresholdCritical = numValue;
+                }
+            }
+        }
+
+        // Permission panel functions
+        function togglePermissionPanel() {
+            const panel = document.getElementById('permissionPanel');
+            const toggle = document.getElementById('permToggle');
+            panel.classList.toggle('open');
+            toggle.textContent = panel.classList.contains('open') ? '▲ 閉じる' : '▼ 開く';
+        }
+
+        function renderPermissionUI() {
+            const perm = window.AppData.pagePermissions.inventory;
+
+            document.querySelectorAll('#roleCheckboxes input').forEach(cb => {
+                cb.checked = perm.allowedRoles.includes(cb.value);
+            });
+
+            const userContainer = document.getElementById('userCheckboxes');
+            const staff = window.AppData.helpers.getAllStaff().filter(s => s.role !== 'admin');
+            userContainer.innerHTML = staff.map(s => `
+                <label class="permission-checkbox">
+                    <input type="checkbox" value="${s.id}" ${perm.allowedUsers.includes(s.id) ? 'checked' : ''}>
+                    ${s.name}
+                </label>
+            `).join('');
+        }
+
+        function savePermissions() {
+            const allowedRoles = [];
+            document.querySelectorAll('#roleCheckboxes input:checked').forEach(cb => {
+                allowedRoles.push(cb.value);
+            });
+
+            const allowedUsers = [];
+            document.querySelectorAll('#userCheckboxes input:checked').forEach(cb => {
+                allowedUsers.push(parseInt(cb.value));
+            });
+
+            window.AppData.helpers.updatePagePermission('inventory', allowedUsers, allowedRoles);
+            alert('権限設定を保存しました');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            if (checkAccess()) {
+                renderPermissionUI();
+                renderCategories();
+            }
+        });
+    </script>
+</body>
+
+</html>

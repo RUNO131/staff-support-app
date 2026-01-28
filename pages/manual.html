@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="マニュアル一覧 - スタッフサポートアプリ">
+    <title>マニュアル | スタッフサポート</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+    <style>
+        /* カテゴリセクション - パステル調の落ち着いた配色 */
+        .category-section {
+            margin-bottom: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .category-header {
+            padding: var(--spacing-md) var(--spacing-lg);
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .category-items {
+            padding: 0 var(--spacing-md) var(--spacing-md);
+        }
+
+        /* カテゴリ1: 施術・トーク - 淡いブルー */
+        .category-section--treatment {
+            background: linear-gradient(135deg, #E8F4FD 0%, #F0F7FC 100%);
+        }
+
+        .category-section--treatment .category-header {
+            color: #3B6B8C;
+        }
+
+        /* カテゴリ2: 日常業務 - 淡いグリーン */
+        .category-section--daily {
+            background: linear-gradient(135deg, #E8F5E9 0%, #F1F8F2 100%);
+        }
+
+        .category-section--daily .category-header {
+            color: #4A7C59;
+        }
+
+        /* カテゴリ3: オープン・締め - 淡いオレンジ/ベージュ */
+        .category-section--openclose {
+            background: linear-gradient(135deg, #FFF3E0 0%, #FDF8F3 100%);
+        }
+
+        .category-section--openclose .category-header {
+            color: #8B6914;
+        }
+
+        /* マニュアル項目（サムネイル付き横並び） */
+        .manual-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-decoration: none;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        .manual-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .manual-item:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translateX(4px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        /* サムネイル（3:4 横長） */
+        .manual-item__thumbnail {
+            width: 72px;
+            height: 54px;
+            min-width: 72px;
+            border-radius: var(--radius-sm);
+            background: var(--color-border-light);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .manual-item__thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .manual-item__thumbnail-placeholder {
+            color: var(--color-text-muted);
+            font-size: 1.25rem;
+            opacity: 0.5;
+        }
+
+        /* テキストエリア */
+        .manual-item__content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .manual-item__title {
+            font-size: var(--font-size-base);
+            font-weight: 500;
+            color: var(--color-text-primary);
+            margin-bottom: 2px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .manual-item__subtitle {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-muted);
+            line-height: 1.4;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        /* 空のカテゴリ */
+        .category-empty {
+            padding: var(--spacing-md);
+            text-align: center;
+            color: var(--color-text-muted);
+            font-size: var(--font-size-sm);
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: var(--radius-md);
+        }
+
+        /* 管理者用FAB */
+        .fab--admin {
+            display: none;
+        }
+
+        .admin-mode .fab--admin {
+            display: flex;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-container">
+        <!-- Header -->
+        <header class="header">
+            <button class="hamburger-btn" id="hamburgerBtn" aria-label="メニューを開く">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <h1 class="header-title">マニュアル</h1>
+            <div class="header-action" style="visibility: hidden;">
+                <span></span>
+            </div>
+        </header>
+
+        <!-- Menu Overlay -->
+        <div class="menu-overlay" id="menuOverlay"></div>
+
+        <!-- Slide Menu -->
+        <nav class="slide-menu" id="slideMenu">
+            <div class="menu-header">
+                <h2>メニュー</h2>
+            </div>
+            <ul class="menu-nav">
+                <li>
+                    <a href="home.html" class="menu-item">
+                        <span class="menu-icon">📢</span>
+                        <span>ホーム・お知らせ</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="manual.html" class="menu-item active">
+                        <span class="menu-icon">📖</span>
+                        <span>マニュアル</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="inventory.html" class="menu-item">
+                        <span class="menu-icon">📦</span>
+                        <span>在庫管理</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="about.html" class="menu-item">
+                        <span class="menu-icon">👥</span>
+                        <span>われわれ</span>
+                    </a>
+                </li>
+                <li class="admin-menu-item" style="display: none;">
+                    <a href="admin/dashboard.html" class="menu-item">
+                        <span class="menu-icon">⚙️</span>
+                        <span>管理画面</span>
+                    </a>
+                </li>
+                <li class="menu-divider"></li>
+                <li>
+                    <a href="#" class="menu-item" onclick="handleLogout(); return false;">
+                        <span class="menu-icon">🚪</span>
+                        <span>ログアウト</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="page-content">
+            <div class="container">
+                <div id="categoryContainer">
+                    <!-- Category sections will be rendered here -->
+                </div>
+            </div>
+        </main>
+
+        <!-- FAB for creating new manual (admin only) -->
+        <a href="manual-create.html" class="fab fab--admin" id="fabCreate" aria-label="新規マニュアル作成">
+            ＋
+        </a>
+    </div>
+
+    <script src="../js/mock-data.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        function renderThumbnail(thumbnail) {
+            if (thumbnail) {
+                return `<img src="${thumbnail}" alt="">`;
+            }
+            return '<span class="manual-item__thumbnail-placeholder">📄</span>';
+        }
+
+        function renderManuals() {
+            const container = document.getElementById('categoryContainer');
+            // カテゴリ別にマニュアルをグループ化して取得
+            const categorizedManuals = window.AppData.helpers.getManualsByCategory();
+
+            const sectionsHtml = categorizedManuals.map(category => {
+                const manuals = category.items;
+
+                const itemsHtml = manuals.length > 0
+                    ? manuals.map(manual => {
+                        const subtitleHtml = manual.subtitle
+                            ? `<span class="manual-item__subtitle">${manual.subtitle}</span>`
+                            : '';
+
+                        return `
+                <a href="manual-detail.html?id=${manual.id}" class="manual-item">
+                  <div class="manual-item__thumbnail">
+                    ${renderThumbnail(manual.thumbnail)}
+                  </div>
+                  <div class="manual-item__content">
+                    <span class="manual-item__title">${manual.title}</span>
+                    ${subtitleHtml}
+                  </div>
+                </a>
+              `;
+                    }).join('')
+                    : '<div class="category-empty">マニュアルがありません</div>';
+
+                return `
+          <section class="category-section ${category.cssClass || ''}">
+            <h2 class="category-header">${category.name}</h2>
+            <div class="category-items">
+              ${itemsHtml}
+            </div>
+          </section>
+        `;
+            }).join('');
+
+            container.innerHTML = sectionsHtml;
+        }
+
+        function checkAdminMode() {
+            const user = window.AppData.currentUser;
+            if (user.role === 'admin' || user.role === 'manager') {
+                document.body.classList.add('admin-mode');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderManuals();
+            checkAdminMode();
+        });
+    </script>
+</body>
+
+</html>

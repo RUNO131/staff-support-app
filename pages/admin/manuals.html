@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="マニュアル管理 - スタッフサポートアプリ">
+    <title>マニュアル管理 | スタッフサポート</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../../css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <style>
+        .section {
+            background: var(--color-surface);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .section__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .section__title {
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        /* Category List */
+        .category-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+        }
+
+        .category-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--color-bg);
+            border-radius: var(--radius-md);
+            cursor: grab;
+        }
+
+        .category-item:active {
+            cursor: grabbing;
+        }
+
+        .category-item.sortable-ghost {
+            opacity: 0.4;
+        }
+
+        .drag-handle {
+            color: var(--color-text-muted);
+            font-size: 1.2rem;
+            cursor: grab;
+        }
+
+        .category-item__name {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .action-btn {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-sm);
+            font-size: var(--font-size-xs);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .action-btn--delete {
+            background: var(--color-danger);
+            color: white;
+        }
+
+        /* Manual List reordering */
+        .manual-category {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .manual-category__title {
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            padding: var(--spacing-sm);
+            background: var(--color-bg-secondary);
+            border-left: 3px solid var(--color-accent);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .manual-list-reorder {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+            min-height: 50px;
+        }
+
+        .manual-item-reorder {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--color-bg);
+            border-radius: var(--radius-md);
+            cursor: grab;
+        }
+
+        .manual-item-reorder:active {
+            cursor: grabbing;
+        }
+
+        .manual-item-reorder.sortable-ghost {
+            opacity: 0.4;
+        }
+
+        .manual-item-reorder__content {
+            flex: 1;
+        }
+
+        .manual-item-reorder__title {
+            font-weight: 500;
+            font-size: var(--font-size-sm);
+        }
+
+        /* Add Form */
+        .add-form {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-md);
+            padding-top: var(--spacing-md);
+            border-top: 1px solid var(--color-border-light);
+        }
+
+        .add-form input {
+            flex: 1;
+            padding: var(--spacing-sm);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+        }
+
+        .add-form button {
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--color-accent);
+            color: white;
+            border-radius: var(--radius-md);
+            white-space: nowrap;
+        }
+
+        /* Tab Navigation */
+        .tabs {
+            display: flex;
+            gap: var(--spacing-xs);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .tab-btn {
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            background: var(--color-border-light);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .tab-btn.active {
+            background: var(--color-accent);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 権限設定パネル */
+        .permission-panel {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .permission-panel__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .permission-panel__title {
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            color: var(--color-text-secondary);
+        }
+
+        .permission-panel__toggle {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-muted);
+        }
+
+        .permission-panel__content {
+            display: none;
+            margin-top: var(--spacing-md);
+            padding-top: var(--spacing-md);
+            border-top: 1px solid var(--color-border-light);
+        }
+
+        .permission-panel.open .permission-panel__content {
+            display: block;
+        }
+
+        .permission-section {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .permission-section__label {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-muted);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .permission-checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+        }
+
+        .permission-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: var(--font-size-sm);
+            cursor: pointer;
+        }
+
+        .permission-save-btn {
+            width: 100%;
+            padding: var(--spacing-sm);
+            background: var(--color-accent);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: var(--font-size-sm);
+            cursor: pointer;
+            margin-top: var(--spacing-sm);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-container">
+        <!-- Header -->
+        <header class="header">
+            <button class="header-action" onclick="window.location.href='dashboard.html'" aria-label="戻る">←</button>
+            <h1 class="header-title">マニュアル管理</h1>
+            <div class="header-action" style="visibility: hidden;"><span></span></div>
+        </header>
+
+        <main class="page-content">
+            <div class="container">
+                <!-- Permission Settings Panel -->
+                <div class="permission-panel" id="permissionPanel">
+                    <div class="permission-panel__header" onclick="togglePermissionPanel()">
+                        <span class="permission-panel__title">⚙ 編集権限設定</span>
+                        <span class="permission-panel__toggle" id="permToggle">▼ 開く</span>
+                    </div>
+                    <div class="permission-panel__content">
+                        <div class="permission-section">
+                            <div class="permission-section__label">グループで許可</div>
+                            <div class="permission-checkbox-group" id="roleCheckboxes">
+                                <label class="permission-checkbox"><input type="checkbox" value="all"> スタッフ全員</label>
+                                <label class="permission-checkbox"><input type="checkbox" value="manager">
+                                    店長・マネージャー</label>
+                                <label class="permission-checkbox"><input type="checkbox" value="staff"> スタッフ</label>
+                            </div>
+                        </div>
+                        <div class="permission-section">
+                            <div class="permission-section__label">個人で許可</div>
+                            <div class="permission-checkbox-group" id="userCheckboxes"></div>
+                        </div>
+                        <button class="permission-save-btn" onclick="savePermissions()">保存</button>
+                    </div>
+                </div>
+
+                <!-- Tab Navigation -->
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('categories')">カテゴリー管理</button>
+                    <button class="tab-btn" onclick="switchTab('reorder')">マニュアル並び替え</button>
+                </div>
+
+                <!-- カテゴリー管理タブ -->
+                <div id="categoriesTab" class="tab-content active">
+                    <div class="section">
+                        <div class="section__header">
+                            <h3 class="section__title">マニュアルカテゴリー一覧</h3>
+                            <span
+                                style="font-size: var(--font-size-xs); color: var(--color-text-muted);">ドラッグで並び替え</span>
+                        </div>
+                        <div class="category-list" id="categoryList">
+                            <!-- Categories will be rendered here -->
+                        </div>
+                        <div class="add-form">
+                            <input type="text" id="newCategoryName" placeholder="新しいカテゴリー名">
+                            <button onclick="addCategory()">追加</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 並び替えタブ -->
+                <div id="reorderTab" class="tab-content">
+                    <div class="section">
+                        <div class="section__header">
+                            <h3 class="section__title">マニュアル並び替え</h3>
+                            <span
+                                style="font-size: var(--font-size-xs); color: var(--color-text-muted);">ドラッグで並び替え</span>
+                        </div>
+                        <div id="manualsByCategory">
+                            <!-- Manuals grouped by category for reordering -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Fixed FAB for creating new manual -->
+        <a href="../manual-create.html" class="fab" id="fabCreate" aria-label="新規作成" style="display: none;">＋</a>
+    </div>
+
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/mock-data.js"></script>
+    <script>
+        function checkAccess() {
+            if (!window.AppAuth.isLoggedIn() || !window.AppAuth.isAdmin()) {
+                window.location.href = '../home.html';
+                return false;
+            }
+            return true;
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            document.querySelector(`[onclick="switchTab('${tabName}')"]`).classList.add('active');
+            document.getElementById(`${tabName}Tab`).classList.add('active');
+
+            if (tabName === 'reorder') {
+                renderManualsReorder();
+            } else {
+                renderCategories();
+            }
+        }
+
+        // ========== Category Management ==========
+        function renderCategories() {
+            const container = document.getElementById('categoryList');
+            const categories = window.AppData.helpers.getManualCategories();
+            const canEdit = window.AppData.helpers.hasEditPermission('manuals');
+
+            container.innerHTML = categories.map(cat => {
+                const actionsHtml = canEdit ? `
+                    <button class="action-btn" onclick="editCategory(${cat.id})">編集</button>
+                    <button class="action-btn action-btn--delete" onclick="deleteCategory(${cat.id})">削除</button>
+                ` : '';
+                return `
+                    <div class="category-item" data-id="${cat.id}">
+                        <span class="drag-handle">☰</span>
+                        <span class="category-item__name">${cat.name}</span>
+                        ${actionsHtml}
+                    </div>
+                `;
+            }).join('');
+
+            // Initialize Sortable only if can edit
+            if (canEdit) {
+                new Sortable(container, {
+                    animation: 150,
+                    handle: '.drag-handle',
+                    ghostClass: 'sortable-ghost',
+                    onEnd: function () {
+                        updateCategoryOrder();
+                    }
+                });
+            }
+        }
+
+        function updateCategoryOrder() {
+            const items = document.querySelectorAll('#categoryList .category-item');
+            items.forEach((item, index) => {
+                const id = parseInt(item.dataset.id);
+                const cat = window.AppData.manualCategories.find(c => c.id === id);
+                if (cat) cat.order = index + 1;
+            });
+        }
+
+        function addCategory() {
+            const input = document.getElementById('newCategoryName');
+            const name = input.value.trim();
+            if (!name) return;
+
+            const maxId = Math.max(0, ...window.AppData.manualCategories.map(c => c.id));
+            const maxOrder = Math.max(0, ...window.AppData.manualCategories.map(c => c.order));
+
+            window.AppData.manualCategories.push({
+                id: maxId + 1,
+                name: name,
+                order: maxOrder + 1,
+                cssClass: '' // Default empty
+            });
+
+            input.value = '';
+            renderCategories();
+        }
+
+        function editCategory(id) {
+            const cat = window.AppData.manualCategories.find(c => c.id === id);
+            if (!cat) return;
+
+            const newName = prompt('カテゴリー名を入力', cat.name);
+            if (newName && newName.trim()) {
+                cat.name = newName.trim();
+                renderCategories();
+            }
+        }
+
+        function deleteCategory(id) {
+            const cat = window.AppData.manualCategories.find(c => c.id === id);
+            if (!cat) return;
+
+            const hasManuals = window.AppData.manuals.some(m => m.categoryId === id && !m.isDeleted);
+            if (hasManuals) {
+                alert('このカテゴリーにはマニュアルが登録されています。先にマニュアルを移動または削除してください。');
+                return;
+            }
+
+            if (confirm(`「${cat.name}」を削除しますか？`)) {
+                const index = window.AppData.manualCategories.findIndex(c => c.id === id);
+                if (index > -1) {
+                    window.AppData.manualCategories.splice(index, 1);
+                    renderCategories();
+                }
+            }
+        }
+
+        // ========== Manual Reordering ==========
+        function renderManualsReorder() {
+            const container = document.getElementById('manualsByCategory');
+            const categorizedManuals = window.AppData.helpers.getManualsByCategory();
+
+            container.innerHTML = categorizedManuals.map(cat => `
+                <div class="manual-category">
+                    <div class="manual-category__title">${cat.name}</div>
+                    <div class="manual-list-reorder" data-category-id="${cat.id}">
+                        ${cat.items.map(m => `
+                            <div class="manual-item-reorder" data-id="${m.id}">
+                                <span class="drag-handle">☰</span>
+                                <div class="manual-item-reorder__content">
+                                    <div class="manual-item-reorder__title">${m.title}</div>
+                                </div>
+                                <button class="action-btn" onclick="window.location.href='../manual-create.html?id=${m.id}'">編集</button>
+                            </div>
+                        `).join('')}
+                        ${cat.items.length === 0 ? '<div style="padding: 10px; font-size: 12px; color: #999;">マニュアルなし</div>' : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            // Initialize Sortable for each category list
+            document.querySelectorAll('.manual-list-reorder').forEach(list => {
+                new Sortable(list, {
+                    animation: 150,
+                    handle: '.drag-handle',
+                    ghostClass: 'sortable-ghost',
+                    group: 'manuals', // Allow cross-category drag
+                    onEnd: function (evt) {
+                        updateManualOrder(evt);
+                    }
+                });
+            });
+        }
+
+        function updateManualOrder(evt) {
+            const manualId = parseInt(evt.item.dataset.id);
+            const newCategoryId = parseInt(evt.to.dataset.categoryId);
+            const manual = window.AppData.manuals.find(m => m.id === manualId);
+
+            if (manual) {
+                manual.categoryId = newCategoryId;
+            }
+
+            // Update order within each category
+            document.querySelectorAll('.manual-list-reorder').forEach(list => {
+                const items = list.querySelectorAll('.manual-item-reorder');
+                items.forEach((item, index) => {
+                    const id = parseInt(item.dataset.id);
+                    const m = window.AppData.manuals.find(man => man.id === id);
+                    if (m) m.orderInCategory = index + 1;
+                });
+            });
+        }
+
+        // Permission panel functions
+        function togglePermissionPanel() {
+            const panel = document.getElementById('permissionPanel');
+            const toggle = document.getElementById('permToggle');
+            panel.classList.toggle('open');
+            toggle.textContent = panel.classList.contains('open') ? '▲ 閉じる' : '▼ 開く';
+        }
+
+        function renderPermissionUI() {
+            const perm = window.AppData.pagePermissions.manuals;
+
+            document.querySelectorAll('#roleCheckboxes input').forEach(cb => {
+                cb.checked = perm.allowedRoles.includes(cb.value);
+            });
+
+            const userContainer = document.getElementById('userCheckboxes');
+            const staff = window.AppData.helpers.getAllStaff().filter(s => s.role !== 'admin');
+            userContainer.innerHTML = staff.map(s => `
+                <label class="permission-checkbox">
+                    <input type="checkbox" value="${s.id}" ${perm.allowedUsers.includes(s.id) ? 'checked' : ''}>
+                    ${s.name}
+                </label>
+            `).join('');
+        }
+
+        function savePermissions() {
+            const allowedRoles = [];
+            document.querySelectorAll('#roleCheckboxes input:checked').forEach(cb => {
+                allowedRoles.push(cb.value);
+            });
+
+            const allowedUsers = [];
+            document.querySelectorAll('#userCheckboxes input:checked').forEach(cb => {
+                allowedUsers.push(parseInt(cb.value));
+            });
+
+            window.AppData.helpers.updatePagePermission('manuals', allowedUsers, allowedRoles);
+            alert('権限設定を保存しました');
+            renderCategories();
+            updateUIVisibility();
+        }
+
+        function updateUIVisibility() {
+            const canEdit = window.AppData.helpers.hasEditPermission('manuals');
+            document.getElementById('fabCreate').style.display = canEdit ? 'flex' : 'none';
+            // Hide add form if no permission
+            const addForm = document.querySelector('.add-form');
+            if (addForm) addForm.style.display = canEdit ? 'flex' : 'none';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (checkAccess()) {
+                renderPermissionUI();
+                renderCategories();
+                updateUIVisibility();
+            }
+        });
+    </script>
+</body>
+
+</html>

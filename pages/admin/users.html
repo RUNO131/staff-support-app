@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ユーザー管理 - スタッフサポートアプリ">
+    <title>ユーザー管理 | スタッフサポート</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../../css/styles.css">
+    <style>
+        .user-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .user-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            background: var(--color-surface);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+        }
+
+        .user-item__avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, var(--color-accent-light), var(--color-accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: var(--font-size-lg);
+            flex-shrink: 0;
+        }
+
+        .user-item__info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-item__name {
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .user-item__role {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-item__actions {
+            display: flex;
+            gap: var(--spacing-xs);
+            align-items: center;
+        }
+
+        .role-select {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            font-size: var(--font-size-sm);
+            background: var(--color-surface);
+        }
+
+        .delete-btn {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: var(--color-danger);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: var(--font-size-xs);
+            cursor: pointer;
+        }
+
+        .demo-notice {
+            padding: var(--spacing-md);
+            background: rgba(92, 107, 192, 0.1);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-lg);
+            font-size: var(--font-size-sm);
+            color: var(--color-accent);
+        }
+
+        /* Add User Form */
+        .add-user-section {
+            background: var(--color-surface);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .add-user-section__title {
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+            color: var(--color-text-primary);
+        }
+
+        .add-user-form {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .add-user-form__row {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+
+        .add-user-form__input {
+            flex: 1;
+            padding: var(--spacing-sm);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-sm);
+        }
+
+        .add-user-form__select {
+            padding: var(--spacing-sm);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-sm);
+            background: var(--color-surface);
+        }
+
+        .add-user-form__btn {
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--color-accent);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-sm);
+            cursor: pointer;
+        }
+
+        .section-title {
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+            color: var(--color-text-primary);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-container">
+        <header class="header">
+            <button class="header-action" onclick="window.location.href='dashboard.html'" aria-label="戻る">←</button>
+            <h1 class="header-title">ユーザー管理</h1>
+            <div class="header-action" style="visibility: hidden;"><span></span></div>
+        </header>
+
+        <main class="page-content">
+            <div class="container">
+                <div class="demo-notice">
+                    🔧 デモモード：LINEログインユーザーのモックデータを表示しています
+                </div>
+
+                <!-- Add User Section -->
+                <div class="add-user-section">
+                    <h3 class="add-user-section__title">ユーザーを追加</h3>
+                    <div class="add-user-form">
+                        <div class="add-user-form__row">
+                            <input type="text" id="newUserName" class="add-user-form__input" placeholder="表示名">
+                            <input type="text" id="newUserLineId" class="add-user-form__input" placeholder="LINE ID">
+                        </div>
+                        <div class="add-user-form__row">
+                            <select id="newUserRole" class="add-user-form__select">
+                                <option value="staff">スタッフ</option>
+                                <option value="manager">マネージャー</option>
+                                <option value="storeManager">店長</option>
+                                <option value="admin">管理者</option>
+                            </select>
+                            <button class="add-user-form__btn" onclick="addUser()">追加</button>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="section-title">登録ユーザー一覧</h3>
+                <div class="user-list" id="userList"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Delete Confirmation Popup -->
+    <div class="popup-overlay" id="deletePopup">
+        <div class="popup">
+            <h3 class="popup__title">このユーザーを削除しますか？</h3>
+            <p class="text-secondary" id="deleteUserName"></p>
+            <p class="text-secondary" style="font-size: var(--font-size-xs); color: var(--color-text-muted);">
+                削除されたユーザーはログインできなくなります。過去の投稿データは残ります。
+            </p>
+            <div class="popup__actions">
+                <button class="btn btn--secondary" onclick="hideDeletePopup()">キャンセル</button>
+                <button class="btn btn--danger" onclick="confirmDelete()">削除</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../js/auth.js"></script>
+    <script>
+        let deleteTargetId = null;
+
+        function checkAccess() {
+            if (!window.AppAuth.isLoggedIn() || !window.AppAuth.isStoreManagerOrHigher()) {
+                window.location.href = '../home.html';
+                return false;
+            }
+            return true;
+        }
+
+        function getRoleDisplayName(role) {
+            const roles = {
+                'admin': '管理者',
+                'storeManager': '店長',
+                'manager': 'マネージャー',
+                'staff': 'スタッフ'
+            };
+            return roles[role] || role;
+        }
+
+        function renderUsers() {
+            const container = document.getElementById('userList');
+            const users = window.AppAuth.getMockUsers();
+            const currentUser = window.AppAuth.getCurrentUser();
+            const isSuperAdmin = window.AppAuth.isSuperAdmin();
+
+            container.innerHTML = users.map(user => {
+                const isCurrentUser = currentUser && currentUser.lineUserId === user.lineUserId;
+                const canEditRole = isSuperAdmin || (!isCurrentUser && user.role !== 'admin');
+                const canDelete = !isCurrentUser && (isSuperAdmin || user.role !== 'admin');
+
+                const roleSelectHtml = canEditRole ? `
+                    <select class="role-select" onchange="updateRole('${user.lineUserId}', this.value)">
+                        <option value="staff" ${user.role === 'staff' ? 'selected' : ''}>スタッフ</option>
+                        <option value="manager" ${user.role === 'manager' ? 'selected' : ''}>マネージャー</option>
+                        <option value="storeManager" ${user.role === 'storeManager' ? 'selected' : ''}>店長</option>
+                        <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>管理者</option>
+                    </select>
+                ` : `<span class="user-item__role">${getRoleDisplayName(user.role)}</span>`;
+
+                const deleteHtml = canDelete ? `
+                    <button class="delete-btn" onclick="showDeletePopup('${user.lineUserId}', '${user.displayName}')">削除</button>
+                ` : '';
+
+                return `
+                    <div class="user-item">
+                        <div class="user-item__avatar">${user.displayName.charAt(0)}</div>
+                        <div class="user-item__info">
+                            <div class="user-item__name">${user.displayName}${isCurrentUser ? ' (自分)' : ''}</div>
+                            <div class="user-item__role">LINE ID: ${user.lineUserId.substring(0, 10)}...</div>
+                        </div>
+                        <div class="user-item__actions">
+                            ${roleSelectHtml}
+                            ${deleteHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateRole(lineUserId, newRole) {
+            const result = window.AppAuth.updateUserRole(lineUserId, newRole);
+            if (result.success) {
+                alert(`${result.user.displayName}の権限を${getRoleDisplayName(newRole)}に変更しました`);
+                renderUsers();
+            } else {
+                alert(result.error);
+            }
+        }
+
+        function addUser() {
+            const displayName = document.getElementById('newUserName').value.trim();
+            const lineUserId = document.getElementById('newUserLineId').value.trim();
+            const role = document.getElementById('newUserRole').value;
+
+            if (!displayName) {
+                alert('表示名を入力してください');
+                return;
+            }
+            if (!lineUserId) {
+                alert('LINE IDを入力してください');
+                return;
+            }
+
+            const result = window.AppAuth.addUser(displayName, lineUserId, role);
+            if (result.success) {
+                alert(`${displayName}を${getRoleDisplayName(role)}として追加しました`);
+                document.getElementById('newUserName').value = '';
+                document.getElementById('newUserLineId').value = '';
+                document.getElementById('newUserRole').value = 'staff';
+                renderUsers();
+            } else {
+                alert(result.error);
+            }
+        }
+
+        function showDeletePopup(lineUserId, displayName) {
+            deleteTargetId = lineUserId;
+            document.getElementById('deleteUserName').textContent = `${displayName} を削除します`;
+            document.getElementById('deletePopup').classList.add('active');
+        }
+
+        function hideDeletePopup() {
+            deleteTargetId = null;
+            document.getElementById('deletePopup').classList.remove('active');
+        }
+
+        function confirmDelete() {
+            if (!deleteTargetId) return;
+
+            const result = window.AppAuth.deleteUser(deleteTargetId);
+            if (result.success) {
+                alert(`${result.user.displayName}を削除しました`);
+                hideDeletePopup();
+                renderUsers();
+            } else {
+                alert(result.error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (checkAccess()) renderUsers();
+        });
+    </script>
+</body>
+
+</html>

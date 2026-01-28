@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="われわれ編集 - スタッフサポートアプリ">
+    <title>われわれ編集 | スタッフサポート</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../../css/styles.css">
+    <style>
+        .section {
+            background: var(--color-surface);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .section__title {
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+            color: var(--color-text-primary);
+        }
+
+        .goal-item {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .goal-item__number {
+            color: var(--color-text-muted);
+            padding-top: var(--spacing-sm);
+        }
+
+        .goal-item__input {
+            flex: 1;
+        }
+
+        .role-item {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+            padding: var(--spacing-sm) 0;
+            border-bottom: 1px solid var(--color-border-light);
+        }
+
+        .role-item:last-child {
+            border-bottom: none;
+        }
+
+        .role-item__main {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .role-item__name {
+            flex: 1;
+        }
+
+        .role-item__select {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+        }
+
+        .role-item__desc {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--radius-sm);
+            font-size: var(--font-size-xs);
+            color: var(--color-text-muted);
+        }
+
+        .role-item__desc::placeholder {
+            color: var(--color-text-muted);
+            opacity: 0.6;
+        }
+
+        .save-btn {
+            position: fixed;
+            bottom: var(--spacing-xl);
+            left: 50%;
+            transform: translateX(-50%);
+            padding: var(--spacing-md) var(--spacing-2xl);
+            background: var(--color-accent);
+            color: white;
+            border: none;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            box-shadow: var(--shadow-lg);
+            cursor: pointer;
+        }
+
+        /* 権限設定パネル */
+        .permission-panel {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .permission-panel__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .permission-panel__title {
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            color: var(--color-text-secondary);
+        }
+
+        .permission-panel__toggle {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-muted);
+        }
+
+        .permission-panel__content {
+            display: none;
+            margin-top: var(--spacing-md);
+            padding-top: var(--spacing-md);
+            border-top: 1px solid var(--color-border-light);
+        }
+
+        .permission-panel.open .permission-panel__content {
+            display: block;
+        }
+
+        .permission-section {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .permission-section__label {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-muted);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .permission-checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+        }
+
+        .permission-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: var(--font-size-sm);
+            cursor: pointer;
+        }
+
+        .permission-save-btn {
+            width: 100%;
+            padding: var(--spacing-sm);
+            background: var(--color-accent);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: var(--font-size-sm);
+            cursor: pointer;
+            margin-top: var(--spacing-sm);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-container">
+        <header class="header">
+            <button class="header-action" onclick="window.location.href='dashboard.html'" aria-label="戻る">←</button>
+            <h1 class="header-title">われわれ編集</h1>
+            <div class="header-action" style="visibility: hidden;"><span></span></div>
+        </header>
+
+        <main class="page-content">
+            <div class="container">
+                <!-- Permission Settings Panel -->
+                <div class="permission-panel" id="permissionPanel">
+                    <div class="permission-panel__header" onclick="togglePermissionPanel()">
+                        <span class="permission-panel__title">⚙ 編集権限設定</span>
+                        <span class="permission-panel__toggle" id="permToggle">▼ 開く</span>
+                    </div>
+                    <div class="permission-panel__content">
+                        <div class="permission-section">
+                            <div class="permission-section__label">グループで許可</div>
+                            <div class="permission-checkbox-group" id="roleCheckboxes">
+                                <label class="permission-checkbox"><input type="checkbox" value="all"> スタッフ全員</label>
+                                <label class="permission-checkbox"><input type="checkbox" value="manager">
+                                    店長・マネージャー</label>
+                                <label class="permission-checkbox"><input type="checkbox" value="staff"> スタッフ</label>
+                            </div>
+                        </div>
+                        <div class="permission-section">
+                            <div class="permission-section__label">個人で許可</div>
+                            <div class="permission-checkbox-group" id="userCheckboxes"></div>
+                        </div>
+                        <button class="permission-save-btn" onclick="savePagePermissions()">保存</button>
+                    </div>
+                </div>
+
+                <!-- Message Section -->
+                <div class="section">
+                    <h3 class="section__title">理念メッセージ</h3>
+                    <textarea id="messageInput" class="form-textarea" rows="5"></textarea>
+                </div>
+
+                <!-- Goals Section -->
+                <div class="section">
+                    <h3 class="section__title">目標</h3>
+                    <textarea id="goalsInput" class="form-textarea" rows="5"></textarea>
+                </div>
+
+                <!-- Roles Section -->
+                <div class="section">
+                    <h3 class="section__title">担当者一覧</h3>
+                    <div id="rolesContainer"></div>
+                </div>
+            </div>
+        </main>
+
+        <button class="save-btn" onclick="saveChanges()">保存する</button>
+    </div>
+
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/mock-data.js"></script>
+    <script>
+        function checkAccess() {
+            if (!window.AppAuth.isLoggedIn() || !window.AppAuth.isAdmin()) {
+                window.location.href = '../home.html';
+                return false;
+            }
+            return true;
+        }
+
+        function renderForm() {
+            const aboutData = window.AppData.about;
+
+            // Message
+            document.getElementById('messageInput').value = aboutData.message;
+
+            // Goals (single textarea)
+            document.getElementById('goalsInput').value = aboutData.goals || '';
+
+            // Roles
+            const rolesContainer = document.getElementById('rolesContainer');
+            rolesContainer.innerHTML = aboutData.roles.map(role => {
+                const staffOptions = window.AppData.staff.map(s =>
+                    `<option value="${s.id}" ${s.id === role.assigneeId ? 'selected' : ''}>${s.name}</option>`
+                ).join('');
+
+                return `
+                    <div class="role-item">
+                        <div class="role-item__main">
+                            <span class="role-item__name">${role.name}</span>
+                            <select class="role-item__select" data-role-id="${role.id}">
+                                ${staffOptions}
+                            </select>
+                        </div>
+                        <input type="text" class="role-item__desc" 
+                               data-role-desc-id="${role.id}" 
+                               value="${role.description || ''}" 
+                               placeholder="説明文（任意）" 
+                               maxlength="30">
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function saveChanges() {
+            const aboutData = window.AppData.about;
+
+            // Save message
+            aboutData.message = document.getElementById('messageInput').value;
+
+            // Save goals (single string)
+            aboutData.goals = document.getElementById('goalsInput').value;
+
+            // Save roles (assignee and description)
+            document.querySelectorAll('.role-item__select').forEach(select => {
+                const roleId = parseInt(select.dataset.roleId);
+                const role = aboutData.roles.find(r => r.id === roleId);
+                if (role) {
+                    role.assigneeId = parseInt(select.value);
+                }
+            });
+            document.querySelectorAll('.role-item__desc').forEach(input => {
+                const roleId = parseInt(input.dataset.roleDescId);
+                const role = aboutData.roles.find(r => r.id === roleId);
+                if (role) {
+                    role.description = input.value;
+                }
+            });
+
+            alert('保存しました');
+        }
+
+        // Permission panel functions
+        function togglePermissionPanel() {
+            const panel = document.getElementById('permissionPanel');
+            const toggle = document.getElementById('permToggle');
+            panel.classList.toggle('open');
+            toggle.textContent = panel.classList.contains('open') ? '▲ 閉じる' : '▼ 開く';
+        }
+
+        function renderPermissionUI() {
+            const perm = window.AppData.pagePermissions.about;
+
+            document.querySelectorAll('#roleCheckboxes input').forEach(cb => {
+                cb.checked = perm.allowedRoles.includes(cb.value);
+            });
+
+            const userContainer = document.getElementById('userCheckboxes');
+            const staff = window.AppData.helpers.getAllStaff().filter(s => s.role !== 'admin');
+            userContainer.innerHTML = staff.map(s => `
+                <label class="permission-checkbox">
+                    <input type="checkbox" value="${s.id}" ${perm.allowedUsers.includes(s.id) ? 'checked' : ''}>
+                    ${s.name}
+                </label>
+            `).join('');
+        }
+
+        function savePagePermissions() {
+            const allowedRoles = [];
+            document.querySelectorAll('#roleCheckboxes input:checked').forEach(cb => {
+                allowedRoles.push(cb.value);
+            });
+
+            const allowedUsers = [];
+            document.querySelectorAll('#userCheckboxes input:checked').forEach(cb => {
+                allowedUsers.push(parseInt(cb.value));
+            });
+
+            window.AppData.helpers.updatePagePermission('about', allowedUsers, allowedRoles);
+            alert('権限設定を保存しました');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (checkAccess()) {
+                renderPermissionUI();
+                renderForm();
+            }
+        });
+    </script>
+</body>
+
+</html>

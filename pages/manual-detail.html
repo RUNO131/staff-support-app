@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="マニュアル詳細 - スタッフサポートアプリ">
+    <title>マニュアル | スタッフサポート</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+    <style>
+        /* Manual Detail Styles */
+        .manual-detail-header {
+            height: 48px;
+            min-height: 48px;
+        }
+
+        .manual-title {
+            font-size: var(--font-size-xl);
+            font-weight: 600;
+            color: var(--color-text-primary);
+            line-height: 1.4;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .manual-body {
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+            line-height: 1.8;
+        }
+
+        .manual-body p {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .manual-body p:last-child {
+            margin-bottom: 0;
+        }
+
+        .manual-meta {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-muted);
+            text-align: right;
+        }
+
+        /* Admin menu - hidden by default */
+        .admin-only {
+            display: none;
+        }
+
+        .admin-mode .admin-only {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-container">
+        <!-- Header - 最小限の高さ、戻るボタンのみ -->
+        <header class="header manual-detail-header">
+            <button class="header-action" onclick="window.location.href='manual.html'" aria-label="戻る">
+                ←
+            </button>
+            <div style="flex: 1;"></div>
+            <!-- 管理者用メニュー -->
+            <div class="header-action admin-only" style="position: relative;">
+                <button class="more-menu-btn" id="moreMenuBtn" aria-label="メニュー"></button>
+                <div class="dropdown-menu" id="dropdownMenu">
+                    <button class="dropdown-item" onclick="editManual()">編集</button>
+                    <button class="dropdown-item dropdown-item--danger" onclick="deleteManual()">削除</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="page-content">
+            <div class="container">
+                <!-- Title -->
+                <h1 class="manual-title" id="manualTitle"></h1>
+
+                <!-- Body -->
+                <div class="manual-body" id="manualBody"></div>
+
+                <!-- Meta - 最終更新日（控えめに表示） -->
+                <div class="manual-meta" id="manualMeta"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Delete Confirmation Popup -->
+    <div class="popup-overlay" id="deletePopup">
+        <div class="popup">
+            <h3 class="popup__title">このマニュアルを削除しますか？</h3>
+            <p class="text-secondary">この操作は取り消せません。</p>
+            <div class="popup__actions">
+                <button class="btn btn--secondary" onclick="window.App.hidePopup('deletePopup')">キャンセル</button>
+                <button class="btn btn--danger" onclick="confirmDelete()">削除</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/mock-data.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        let currentManual = null;
+
+        function getManualId() {
+            const params = new URLSearchParams(window.location.search);
+            return parseInt(params.get('id'));
+        }
+
+        function renderDetail() {
+            const id = getManualId();
+            currentManual = window.AppData.helpers.getManualById(id);
+
+            if (!currentManual) {
+                document.getElementById('manualTitle').textContent = 'マニュアルが見つかりません';
+                return;
+            }
+
+            // Title
+            document.getElementById('manualTitle').textContent = currentManual.title;
+
+            // Body (convert newlines to paragraphs, preserve formatting)
+            const bodyHtml = currentManual.body
+                .split('\n\n')
+                .map(para => `<p>${para.replace(/\n/g, '<br>')}</p>`)
+                .join('');
+            document.getElementById('manualBody').innerHTML = bodyHtml;
+
+            // Meta - 最終更新日
+            const updatedDate = window.AppData.helpers.formatDate(currentManual.lastUpdatedAt);
+            document.getElementById('manualMeta').textContent = `最終更新: ${updatedDate}`;
+        }
+
+        function checkAdminMode() {
+            const user = window.AppData.currentUser;
+            if (user.role === 'admin' || user.role === 'manager') {
+                document.body.classList.add('admin-mode');
+            }
+        }
+
+        function editManual() {
+            if (currentManual) {
+                window.location.href = `manual-create.html?id=${currentManual.id}`;
+            }
+        }
+
+        function deleteManual() {
+            window.App.showPopup('deletePopup');
+        }
+
+        function confirmDelete() {
+            if (currentManual) {
+                // 論理削除
+                currentManual.isDeleted = true;
+                window.location.href = 'manual.html';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderDetail();
+            checkAdminMode();
+        });
+    </script>
+</body>
+
+</html>

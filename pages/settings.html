@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="設定 - スタッフサポートアプリ">
+    <title>設定 | スタッフサポート</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+    <style>
+        /* Settings Page Styles */
+        .settings-section {
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .settings-section__title {
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+            color: var(--color-text-primary);
+        }
+
+        .settings-section__description {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .logo-preview-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-lg);
+            background: var(--color-bg);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .logo-preview {
+            max-width: 150px;
+            max-height: 100px;
+            object-fit: contain;
+        }
+
+        .logo-preview-label {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-muted);
+        }
+
+        .file-upload-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload-input {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+
+        .file-upload-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-sm);
+            width: 100%;
+            padding: var(--spacing-md);
+            background: var(--color-border-light);
+            border: 2px dashed var(--color-border);
+            border-radius: var(--radius-md);
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-base);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .file-upload-btn:hover {
+            background: var(--color-bg);
+            border-color: var(--color-accent);
+            color: var(--color-accent);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-md);
+        }
+
+        .btn-group .btn {
+            flex: 1;
+        }
+
+        .admin-notice {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-md);
+            background: rgba(92, 107, 192, 0.1);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-lg);
+            font-size: var(--font-size-sm);
+            color: var(--color-accent);
+        }
+
+        .admin-notice__icon {
+            font-size: var(--font-size-lg);
+        }
+
+        .access-denied {
+            text-align: center;
+            padding: var(--spacing-2xl);
+        }
+
+        .access-denied__icon {
+            font-size: 3rem;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .access-denied__title {
+            font-size: var(--font-size-xl);
+            color: var(--color-text-primary);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .access-denied__message {
+            color: var(--color-text-secondary);
+        }
+
+        .success-toast {
+            position: fixed;
+            bottom: var(--spacing-xl);
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--color-success);
+            color: white;
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-radius: var(--radius-full);
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            transition: all var(--transition-normal);
+            z-index: 400;
+        }
+
+        .success-toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-container">
+        <!-- Header -->
+        <header class="header">
+            <button class="hamburger-btn" id="hamburgerBtn" aria-label="メニューを開く">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <h1 class="header-title">設定</h1>
+            <div class="header-action" style="visibility: hidden;">
+                <span></span>
+            </div>
+        </header>
+
+        <!-- Menu Overlay -->
+        <div class="menu-overlay" id="menuOverlay"></div>
+
+        <!-- Slide Menu -->
+        <nav class="slide-menu" id="slideMenu">
+            <div class="menu-header">
+                <h2>メニュー</h2>
+            </div>
+            <ul class="menu-nav">
+                <li>
+                    <a href="home.html" class="menu-item">
+                        <span class="menu-icon">📢</span>
+                        <span>ホーム・お知らせ</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="manual.html" class="menu-item">
+                        <span class="menu-icon">📖</span>
+                        <span>マニュアル</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="inventory.html" class="menu-item">
+                        <span class="menu-icon">📦</span>
+                        <span>在庫管理</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="about.html" class="menu-item">
+                        <span class="menu-icon">👥</span>
+                        <span>われわれ</span>
+                    </a>
+                </li>
+                <li class="admin-only">
+                    <a href="settings.html" class="menu-item active">
+                        <span class="menu-icon">⚙️</span>
+                        <span>設定</span>
+                    </a>
+                </li>
+                <li class="menu-divider"></li>
+                <li>
+                    <a href="#" class="menu-item" onclick="handleLogout(); return false;">
+                        <span class="menu-icon">🚪</span>
+                        <span>ログアウト</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="page-content">
+            <div class="container">
+                <!-- Admin Only Content -->
+                <div id="adminContent" style="display: none;">
+                    <div class="admin-notice">
+                        <span class="admin-notice__icon">🔒</span>
+                        <span>この画面は管理者のみアクセスできます</span>
+                    </div>
+
+                    <!-- Logo Settings -->
+                    <section class="settings-section">
+                        <h2 class="settings-section__title">会社ロゴ</h2>
+                        <p class="settings-section__description">
+                            ホーム画面に表示される会社ロゴを設定します。<br>
+                            推奨サイズ: 横 300px × 縦 200px 以内
+                        </p>
+
+                        <div class="logo-preview-container">
+                            <img id="logoPreview" src="../images/company-logo.png" alt="現在のロゴ" class="logo-preview">
+                            <span class="logo-preview-label">現在のロゴ</span>
+                        </div>
+
+                        <div class="file-upload-wrapper">
+                            <input type="file" id="logoInput" class="file-upload-input" accept="image/*">
+                            <div class="file-upload-btn">
+                                <span>📁</span>
+                                <span>新しいロゴを選択</span>
+                            </div>
+                        </div>
+
+                        <div class="btn-group">
+                            <button class="btn btn--secondary" id="resetLogoBtn">デフォルトに戻す</button>
+                            <button class="btn btn--primary" id="saveLogoBtn" disabled>保存</button>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Access Denied for non-admin -->
+                <div id="accessDenied" style="display: none;">
+                    <div class="access-denied">
+                        <div class="access-denied__icon">🔒</div>
+                        <h2 class="access-denied__title">アクセス権限がありません</h2>
+                        <p class="access-denied__message">この機能は管理者のみ利用できます。</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Success Toast -->
+    <div class="success-toast" id="successToast">保存しました</div>
+
+    <script src="../js/mock-data.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        let newLogoDataUrl = null;
+
+        // Check admin access
+        function checkAdminAccess() {
+            const user = window.AppData.currentUser;
+            const isAdmin = user.role === 'admin' || user.role === 'storeManager' || user.role === 'manager';
+
+            document.getElementById('adminContent').style.display = isAdmin ? 'block' : 'none';
+            document.getElementById('accessDenied').style.display = isAdmin ? 'none' : 'block';
+
+            // Show admin menu item
+            if (isAdmin) {
+                document.querySelectorAll('.admin-only').forEach(el => {
+                    el.style.display = 'block';
+                });
+            }
+
+            return isAdmin;
+        }
+
+        // Load current logo
+        function loadCurrentLogo() {
+            const savedLogo = localStorage.getItem('companyLogoUrl');
+            const logoPreview = document.getElementById('logoPreview');
+
+            if (savedLogo) {
+                logoPreview.src = savedLogo;
+            } else if (window.AppData.settings && window.AppData.settings.companyLogoUrl) {
+                logoPreview.src = window.AppData.settings.companyLogoUrl;
+            }
+        }
+
+        // Handle file selection
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                alert('画像ファイルを選択してください');
+                return;
+            }
+
+            // Validate file size (max 2MB)
+            if (file.size > 2 * 1024 * 1024) {
+                alert('ファイルサイズは2MB以下にしてください');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                newLogoDataUrl = e.target.result;
+                document.getElementById('logoPreview').src = newLogoDataUrl;
+                document.getElementById('saveLogoBtn').disabled = false;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Save logo
+        function saveLogo() {
+            if (newLogoDataUrl) {
+                localStorage.setItem('companyLogoUrl', newLogoDataUrl);
+                // Update settings
+                window.AppData.settings.companyLogoUrl = newLogoDataUrl;
+                showToast();
+                document.getElementById('saveLogoBtn').disabled = true;
+                newLogoDataUrl = null;
+            }
+        }
+
+        // Reset to default logo
+        function resetLogo() {
+            const defaultLogo = '../images/company-logo.png';
+            localStorage.removeItem('companyLogoUrl');
+            window.AppData.settings.companyLogoUrl = defaultLogo;
+            document.getElementById('logoPreview').src = defaultLogo;
+            document.getElementById('saveLogoBtn').disabled = true;
+            newLogoDataUrl = null;
+            showToast();
+        }
+
+        // Show success toast
+        function showToast() {
+            const toast = document.getElementById('successToast');
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            if (checkAdminAccess()) {
+                loadCurrentLogo();
+
+                document.getElementById('logoInput').addEventListener('change', handleFileSelect);
+                document.getElementById('saveLogoBtn').addEventListener('click', saveLogo);
+                document.getElementById('resetLogoBtn').addEventListener('click', resetLogo);
+            }
+        });
+    </script>
+</body>
+
+</html>

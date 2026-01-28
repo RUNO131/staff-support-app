@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="お知らせ詳細 - スタッフサポートアプリ">
+    <title>お知らせ詳細 | スタッフサポート</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+    <style>
+        /* 添付ファイル表示 */
+        .attachments-section {
+            margin-top: var(--spacing-lg);
+            padding-top: var(--spacing-md);
+            border-top: 1px solid var(--color-border-light);
+        }
+
+        .attachments-section__title {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-muted);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .attachment-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .attachment-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--color-surface);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            color: var(--color-text-primary);
+            transition: all var(--transition-fast);
+        }
+
+        .attachment-item:hover {
+            background: var(--color-border-light);
+        }
+
+        .attachment-item__icon {
+            font-size: 1.2rem;
+        }
+
+        .attachment-item__name {
+            flex: 1;
+            font-size: var(--font-size-sm);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .attachment-item__download {
+            font-size: var(--font-size-xs);
+            color: var(--color-accent);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-container">
+        <!-- Header -->
+        <header class="header">
+            <button class="header-action" onclick="window.App.goBack()" aria-label="戻る">
+                ←
+            </button>
+            <h1 class="header-title">お知らせ</h1>
+            <div class="header-action" style="position: relative;">
+                <button class="more-menu-btn" id="moreMenuBtn" aria-label="メニュー"></button>
+                <div class="dropdown-menu" id="dropdownMenu">
+                    <button class="dropdown-item" onclick="editAnnouncement()">編集</button>
+                    <button class="dropdown-item dropdown-item--danger" onclick="deleteAnnouncement()">削除</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="page-content">
+            <div class="container">
+                <!-- Detail Header -->
+                <div class="detail-header" id="detailHeader">
+                    <!-- Content will be rendered here -->
+                </div>
+
+                <!-- Detail Body -->
+                <div class="detail-body" id="detailBody">
+                    <!-- Content will be rendered here -->
+                </div>
+
+                <!-- Read Button -->
+                <div id="readButtonContainer">
+                    <!-- Button will be rendered here -->
+                </div>
+
+                <!-- Attachments Section -->
+                <div class="attachments-section" id="attachmentsSection" style="display: none;">
+                    <h4 class="attachments-section__title">添付ファイル</h4>
+                    <div class="attachment-list" id="attachmentList">
+                        <!-- Attachments will be rendered here -->
+                    </div>
+                </div>
+
+                <!-- Readers Section -->
+                <div class="readers-section" id="readersSection">
+                    <h4 class="readers-section__title">既読者</h4>
+                    <div class="readers-list" id="readersList">
+                        <!-- Readers will be rendered here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Delete Confirmation Popup -->
+    <div class="popup-overlay" id="deletePopup">
+        <div class="popup">
+            <h3 class="popup__title">このお知らせを削除しますか？</h3>
+            <p class="text-secondary">この操作は取り消せません。</p>
+            <div class="popup__actions">
+                <button class="btn btn--secondary" onclick="window.App.hidePopup('deletePopup')">キャンセル</button>
+                <button class="btn btn--danger" onclick="confirmDelete()">削除</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/mock-data.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        let currentAnnouncement = null;
+
+        function getAnnouncementId() {
+            const params = new URLSearchParams(window.location.search);
+            return parseInt(params.get('id'));
+        }
+
+        function renderDetail() {
+            const id = getAnnouncementId();
+            currentAnnouncement = window.AppData.helpers.getAnnouncementById(id);
+
+            if (!currentAnnouncement) {
+                document.getElementById('detailHeader').innerHTML = '<p>お知らせが見つかりません</p>';
+                return;
+            }
+
+            const author = window.AppData.helpers.getStaffById(currentAnnouncement.authorId);
+            const authorName = author ? author.name : '削除済みユーザー';
+            const authorInitial = author ? author.initial : '?';
+            const formattedDate = window.AppData.helpers.formatDate(currentAnnouncement.createdAt);
+            const isRead = currentAnnouncement.readBy.includes(window.AppData.currentUser.id);
+
+            // Check edit permission for this announcement
+            const canEdit = window.AppData.helpers.hasAnnouncementEditPermission(currentAnnouncement);
+
+            // Show/hide more menu button based on permission
+            const moreMenuBtn = document.getElementById('moreMenuBtn');
+            if (moreMenuBtn) {
+                moreMenuBtn.style.display = canEdit ? 'block' : 'none';
+            }
+
+            // Render header
+            document.getElementById('detailHeader').innerHTML = `
+        <div class="avatar avatar--lg">${authorInitial}</div>
+        <div class="detail-header__content">
+          <h2 class="detail-header__title">${currentAnnouncement.title}</h2>
+          <p class="detail-header__meta">${authorName} • ${formattedDate}</p>
+        </div>
+      `;
+
+            // Render body (convert newlines to paragraphs)
+            const bodyHtml = currentAnnouncement.body
+                .split('\n\n')
+                .map(para => `<p>${para.replace(/\n/g, '<br>')}</p>`)
+                .join('');
+            document.getElementById('detailBody').innerHTML = bodyHtml;
+
+            // Render read button
+            document.getElementById('readButtonContainer').innerHTML = isRead
+                ? `<button class="read-button read">✓既読</button>`
+                : `<button class="read-button" onclick="markAsRead()">既読にする</button>`;
+
+            // Render readers list
+            renderReaders();
+
+            // Render attachments
+            renderAttachments();
+        }
+
+        function getFileIcon(type) {
+            const iconMap = {
+                'Excel': '📊',
+                'Word': '📝',
+                'PDF': '📄',
+                'Text': '📃',
+                'CSV': '📊'
+            };
+            return iconMap[type] || '📎';
+        }
+
+        function renderAttachments() {
+            const section = document.getElementById('attachmentsSection');
+            const list = document.getElementById('attachmentList');
+
+            if (!currentAnnouncement.attachments || currentAnnouncement.attachments.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+
+            section.style.display = 'block';
+            list.innerHTML = currentAnnouncement.attachments.map(file => `
+                <a href="#" class="attachment-item" onclick="alert('デモ環境ではダウンロードできません'); return false;">
+                    <span class="attachment-item__icon">${getFileIcon(file.type)}</span>
+                    <span class="attachment-item__name">${file.name}</span>
+                    <span class="attachment-item__download">ダウンロード</span>
+                </a>
+            `).join('');
+        }
+
+        function renderReaders() {
+            const readersList = document.getElementById('readersList');
+            readersList.innerHTML = currentAnnouncement.readBy.map(readerId => {
+                const staff = window.AppData.helpers.getStaffById(readerId);
+                return staff ? `
+          <div class="avatar avatar--sm" title="${staff.name}">${staff.initial}</div>
+        ` : '';
+            }).join('');
+        }
+
+        function markAsRead() {
+            if (!currentAnnouncement) return;
+
+            const userId = window.AppData.currentUser.id;
+            if (!currentAnnouncement.readBy.includes(userId)) {
+                currentAnnouncement.readBy.push(userId);
+
+                // Update UI
+                document.getElementById('readButtonContainer').innerHTML =
+                    `<button class="read-button read">✓既読</button>`;
+                renderReaders();
+            }
+        }
+
+        function editAnnouncement() {
+            if (currentAnnouncement) {
+                window.location.href = `announcement-create.html?id=${currentAnnouncement.id}`;
+            }
+        }
+
+        function deleteAnnouncement() {
+            window.App.showPopup('deletePopup');
+        }
+
+        function confirmDelete() {
+            if (currentAnnouncement) {
+                // Logical delete
+                currentAnnouncement.isDeleted = true;
+                window.location.href = 'home.html';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', renderDetail);
+    </script>
+</body>
+
+</html>

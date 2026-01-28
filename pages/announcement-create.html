@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="お知らせ作成 - スタッフサポートアプリ">
+    <title>お知らせ作成 | スタッフサポート</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+    <style>
+        /* 重要度セレクター - 色のみ表示 */
+        .importance-color-selector {
+            display: flex;
+            gap: var(--spacing-md);
+            align-items: center;
+        }
+
+        .importance-color-option {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            position: relative;
+        }
+
+        .importance-color-option::after {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border-radius: calc(var(--radius-md) - 4px);
+        }
+
+        .importance-color-option--low {
+            background-color: var(--color-importance-low);
+        }
+
+        .importance-color-option--medium {
+            background-color: var(--color-importance-medium);
+        }
+
+        .importance-color-option--high {
+            background-color: var(--color-importance-high);
+        }
+
+        .importance-color-option.selected {
+            border-color: var(--color-text-primary);
+            transform: scale(1.1);
+        }
+
+        .importance-color-option:hover:not(.selected) {
+            transform: scale(1.05);
+        }
+
+        /* 画像プレビュー */
+        .image-preview-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-sm);
+        }
+
+        .image-preview-item {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            background: var(--color-border-light);
+        }
+
+        .image-preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-preview-remove {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .image-add-btn {
+            width: 80px;
+            height: 80px;
+            border: 2px dashed var(--color-border);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            background: transparent;
+            color: var(--color-text-muted);
+            font-size: 1.5rem;
+        }
+
+        .image-add-btn:hover {
+            border-color: var(--color-accent);
+            color: var(--color-accent);
+        }
+
+        #imageInput {
+            display: none;
+        }
+
+        /* 投稿ボタン */
+        .submit-btn {
+            width: 100%;
+            padding: var(--spacing-md);
+            background: var(--color-accent);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color var(--transition-fast);
+            margin-top: var(--spacing-lg);
+        }
+
+        .submit-btn:hover {
+            background: var(--color-accent-light);
+        }
+
+        /* ファイル添付エリア */
+        .file-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-sm);
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--color-surface);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--radius-md);
+        }
+
+        .file-item__icon {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--color-border-light);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+        }
+
+        .file-item__name {
+            flex: 1;
+            font-size: var(--font-size-sm);
+            color: var(--color-text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-item__remove {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--color-border-light);
+            color: var(--color-text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: none;
+            transition: all var(--transition-fast);
+        }
+
+        .file-item__remove:hover {
+            background: var(--color-danger);
+            color: white;
+        }
+
+        .file-add-btn {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border: 2px dashed var(--color-border);
+            border-radius: var(--radius-md);
+            background: transparent;
+            color: var(--color-text-muted);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .file-add-btn:hover {
+            border-color: var(--color-accent);
+            color: var(--color-accent);
+        }
+
+        #fileInput {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-container">
+        <!-- Header -->
+        <header class="header">
+            <button class="header-action" onclick="window.App.goBack()" aria-label="戻る">
+                ←
+            </button>
+            <h1 class="header-title" id="pageTitle">新規お知らせ</h1>
+            <div class="header-action" style="visibility: hidden;"></div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="page-content">
+            <div class="container">
+                <form id="announcementForm">
+                    <!-- 1. タイトル入力欄 -->
+                    <div class="form-group">
+                        <label class="form-label" for="title">タイトル <span
+                                style="color: var(--color-danger);">*</span></label>
+                        <input type="text" id="title" class="form-input" placeholder="タイトルを入力" required>
+                    </div>
+
+                    <!-- 2. 重要度選択（色のみ） -->
+                    <div class="form-group">
+                        <label class="form-label">重要度</label>
+                        <div class="importance-color-selector">
+                            <button type="button" class="importance-color-option importance-color-option--low"
+                                data-importance="low" title="低"></button>
+                            <button type="button"
+                                class="importance-color-option importance-color-option--medium selected"
+                                data-importance="medium" title="中"></button>
+                            <button type="button" class="importance-color-option importance-color-option--high"
+                                data-importance="high" title="高"></button>
+                        </div>
+                    </div>
+
+                    <!-- 3. 本文入力欄 -->
+                    <div class="form-group">
+                        <label class="form-label" for="body">本文 <span
+                                style="color: var(--color-danger);">*</span></label>
+                        <textarea id="body" class="form-textarea" placeholder="本文を入力" rows="10" required></textarea>
+                    </div>
+
+                    <!-- 4. 画像追加 -->
+                    <div class="form-group">
+                        <label class="form-label">画像（任意）</label>
+                        <div class="image-preview-area" id="imagePreviewArea">
+                            <button type="button" class="image-add-btn" id="imageAddBtn">＋</button>
+                        </div>
+                        <input type="file" id="imageInput" accept="image/*" multiple>
+                    </div>
+
+                    <!-- 5. ファイル添付 -->
+                    <div class="form-group">
+                        <label class="form-label">添付ファイル（Excel / PDF など）</label>
+                        <div class="file-list" id="fileList">
+                            <!-- Files will be rendered here -->
+                        </div>
+                        <button type="button" class="file-add-btn" id="fileAddBtn">
+                            <span>📎</span>
+                            <span>ファイルを追加</span>
+                        </button>
+                        <input type="file" id="fileInput" accept=".xlsx,.xls,.docx,.doc,.pdf,.txt,.csv" multiple>
+                    </div>
+
+                    <!-- 6. 投稿ボタン -->
+                    <button type="button" class="submit-btn" onclick="saveAnnouncement()">投稿する</button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/mock-data.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        let editingAnnouncement = null;
+        let selectedImportance = 'medium';
+        let uploadedImages = [];
+        let attachedFiles = [];
+
+        function getAnnouncementId() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('id') ? parseInt(params.get('id')) : null;
+        }
+
+        function initForm() {
+            const id = getAnnouncementId();
+
+            if (id) {
+                // Edit mode
+                editingAnnouncement = window.AppData.helpers.getAnnouncementById(id);
+                if (editingAnnouncement) {
+                    document.getElementById('pageTitle').textContent = 'お知らせ編集';
+                    document.getElementById('title').value = editingAnnouncement.title;
+                    document.getElementById('body').value = editingAnnouncement.body;
+                    selectedImportance = editingAnnouncement.importance;
+                    updateImportanceUI();
+
+                    // Load existing images if any
+                    if (editingAnnouncement.images) {
+                        uploadedImages = [...editingAnnouncement.images];
+                        renderImagePreviews();
+                    }
+
+                    // Load existing attachments if any
+                    if (editingAnnouncement.attachments) {
+                        attachedFiles = [...editingAnnouncement.attachments];
+                        renderFileList();
+                    }
+                }
+            }
+
+            // Importance selector (color only)
+            document.querySelectorAll('.importance-color-option').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedImportance = btn.dataset.importance;
+                    updateImportanceUI();
+                });
+            });
+
+            // Image upload
+            document.getElementById('imageAddBtn').addEventListener('click', () => {
+                document.getElementById('imageInput').click();
+            });
+
+            document.getElementById('imageInput').addEventListener('change', handleImageUpload);
+
+            // File upload
+            document.getElementById('fileAddBtn').addEventListener('click', () => {
+                document.getElementById('fileInput').click();
+            });
+
+            document.getElementById('fileInput').addEventListener('change', handleFileUpload);
+        }
+
+        function updateImportanceUI() {
+            document.querySelectorAll('.importance-color-option').forEach(btn => {
+                btn.classList.toggle('selected', btn.dataset.importance === selectedImportance);
+            });
+        }
+
+        function handleImageUpload(e) {
+            const files = e.target.files;
+
+            Array.from(files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    uploadedImages.push({
+                        id: Date.now() + Math.random(),
+                        url: event.target.result,
+                        name: file.name
+                    });
+                    renderImagePreviews();
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // Reset input
+            e.target.value = '';
+        }
+
+        function renderImagePreviews() {
+            const container = document.getElementById('imagePreviewArea');
+            const addBtn = document.getElementById('imageAddBtn');
+
+            // Clear existing previews
+            container.innerHTML = '';
+
+            // Add image previews
+            uploadedImages.forEach((img, index) => {
+                const preview = document.createElement('div');
+                preview.className = 'image-preview-item';
+                preview.innerHTML = `
+          <img src="${img.url}" alt="${img.name}">
+          <button type="button" class="image-preview-remove" onclick="removeImage(${index})">×</button>
+        `;
+                container.appendChild(preview);
+            });
+
+            // Re-add the add button
+            container.appendChild(addBtn);
+        }
+
+        function removeImage(index) {
+            uploadedImages.splice(index, 1);
+            renderImagePreviews();
+        }
+
+        function handleFileUpload(e) {
+            const files = e.target.files;
+
+            Array.from(files).forEach(file => {
+                attachedFiles.push({
+                    id: Date.now() + Math.random(),
+                    name: file.name,
+                    type: getFileType(file.name),
+                    size: file.size
+                });
+            });
+
+            renderFileList();
+            e.target.value = '';
+        }
+
+        function getFileType(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            const typeMap = {
+                'xlsx': 'Excel',
+                'xls': 'Excel',
+                'docx': 'Word',
+                'doc': 'Word',
+                'pdf': 'PDF',
+                'txt': 'Text',
+                'csv': 'CSV'
+            };
+            return typeMap[ext] || 'File';
+        }
+
+        function getFileIcon(type) {
+            const iconMap = {
+                'Excel': '📊',
+                'Word': '📝',
+                'PDF': '📄',
+                'Text': '📃',
+                'CSV': '📊'
+            };
+            return iconMap[type] || '📎';
+        }
+
+        function renderFileList() {
+            const container = document.getElementById('fileList');
+            container.innerHTML = attachedFiles.map((file, index) => `
+                <div class="file-item">
+                    <div class="file-item__icon">${getFileIcon(file.type)}</div>
+                    <span class="file-item__name">${file.name}</span>
+                    <button type="button" class="file-item__remove" onclick="removeFile(${index})">×</button>
+                </div>
+            `).join('');
+        }
+
+        function removeFile(index) {
+            attachedFiles.splice(index, 1);
+            renderFileList();
+        }
+
+        function saveAnnouncement() {
+            const title = document.getElementById('title').value.trim();
+            const body = document.getElementById('body').value.trim();
+
+            if (!title) {
+                alert('タイトルを入力してください');
+                return;
+            }
+
+            if (!body) {
+                alert('本文を入力してください');
+                return;
+            }
+
+            if (editingAnnouncement) {
+                // Update existing
+                editingAnnouncement.title = title;
+                editingAnnouncement.body = body;
+                editingAnnouncement.importance = selectedImportance;
+                editingAnnouncement.images = uploadedImages;
+                editingAnnouncement.attachments = attachedFiles;
+            } else {
+                // Create new
+                const newAnnouncement = {
+                    id: window.AppData.announcements.length + 1,
+                    title,
+                    body,
+                    importance: selectedImportance,
+                    images: uploadedImages,
+                    attachments: attachedFiles,
+                    authorId: window.AppData.currentUser.id,
+                    createdAt: new Date().toISOString(),
+                    readBy: [],
+                    isDeleted: false
+                };
+                window.AppData.announcements.push(newAnnouncement);
+            }
+
+            window.location.href = 'home.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', initForm);
+    </script>
+</body>
+
+</html>

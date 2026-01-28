@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="在庫管理 - スタッフサポートアプリ">
+    <title>在庫管理 | スタッフサポート</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+    <style>
+        /* Category Section */
+        .inventory-category {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .category-title {
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--color-bg-secondary);
+            border-left: 3px solid var(--color-accent);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .inventory-wrapper {
+            overflow-x: auto;
+            margin: 0 calc(-1 * var(--spacing-md));
+            padding: 0 var(--spacing-md);
+        }
+
+        .inventory-table {
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        /* Column widths - maximize product name, compact others */
+        .inventory-table .col-name {
+            width: 42%;
+        }
+
+        .inventory-table .col-count {
+            width: 10%;
+        }
+
+        .inventory-table .col-status {
+            width: 16%;
+        }
+
+        .inventory-table .col-order {
+            width: 22%;
+        }
+
+        .inventory-table .col-qty {
+            width: 10%;
+        }
+
+        /* Headers: uniform spacing */
+        .inventory-table th {
+            white-space: nowrap;
+            font-size: var(--font-size-xs);
+            letter-spacing: -0.5px;
+            text-align: left;
+            padding: var(--spacing-xs) 6px;
+        }
+
+        .inventory-table th:last-child {
+            text-align: right;
+        }
+
+        /* Cells: uniform spacing, single-line enforced */
+        .inventory-table td {
+            vertical-align: middle;
+            padding: var(--spacing-xs) 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Product name: allow wrapping if needed */
+        .inventory-table td:first-child {
+            white-space: normal;
+            overflow: visible;
+        }
+
+        /* Right-align quantity */
+        .inventory-table td:last-child {
+            text-align: right;
+        }
+
+        /* Stock count */
+        .inventory-count {
+            white-space: nowrap;
+            font-size: var(--font-size-sm);
+        }
+
+        /* Order quantity */
+        .order-quantity {
+            white-space: nowrap;
+            font-size: var(--font-size-sm);
+        }
+
+        /* Status with date: always inline, never wrap */
+        .status-with-date {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 3px;
+            white-space: nowrap;
+        }
+
+        .status-date {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-muted);
+        }
+
+        /* Order status select */
+        .order-status-select {
+            font-size: var(--font-size-sm);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-container">
+        <!-- Header -->
+        <header class="header">
+            <button class="hamburger-btn" id="hamburgerBtn" aria-label="メニューを開く">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <h1 class="header-title">在庫管理</h1>
+            <div class="header-action" style="visibility: hidden;">
+                <span></span>
+            </div>
+        </header>
+
+        <!-- Menu Overlay -->
+        <div class="menu-overlay" id="menuOverlay"></div>
+
+        <!-- Slide Menu -->
+        <nav class="slide-menu" id="slideMenu">
+            <div class="menu-header">
+                <h2>メニュー</h2>
+            </div>
+            <ul class="menu-nav">
+                <li>
+                    <a href="home.html" class="menu-item">
+                        <span class="menu-icon">📢</span>
+                        <span>ホーム・お知らせ</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="manual.html" class="menu-item">
+                        <span class="menu-icon">📖</span>
+                        <span>マニュアル</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="inventory.html" class="menu-item active">
+                        <span class="menu-icon">📦</span>
+                        <span>在庫管理</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="about.html" class="menu-item">
+                        <span class="menu-icon">👥</span>
+                        <span>われわれ</span>
+                    </a>
+                </li>
+                <li class="admin-menu-item" style="display: none;">
+                    <a href="admin/dashboard.html" class="menu-item">
+                        <span class="menu-icon">⚙️</span>
+                        <span>管理画面</span>
+                    </a>
+                </li>
+                <li class="menu-divider"></li>
+                <li>
+                    <a href="#" class="menu-item" onclick="handleLogout(); return false;">
+                        <span class="menu-icon">🚪</span>
+                        <span>ログアウト</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="page-content">
+            <div class="container">
+                <div id="inventoryContainer">
+                    <!-- Inventory categories will be rendered here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Inventory Update Popup -->
+    <div class="popup-overlay" id="inventoryPopup">
+        <div class="popup">
+            <h3 class="popup__title" id="popupTitle">在庫数を更新</h3>
+            <p class="text-secondary mb-md" id="popupCurrentCount">現在: 0</p>
+            <div class="form-group">
+                <label class="form-label" for="newCount">新しい在庫数</label>
+                <input type="number" id="newCount" class="form-input" min="0" step="1">
+            </div>
+            <div class="popup__actions">
+                <button class="btn btn--secondary" onclick="window.App.hidePopup('inventoryPopup')">キャンセル</button>
+                <button class="btn btn--primary" onclick="updateInventoryCount()">確定</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/mock-data.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        let selectedItem = null;
+
+        function renderInventory() {
+            const container = document.getElementById('inventoryContainer');
+            const categorizedInventory = window.AppData.helpers.getInventoryByCategory();
+            const canEdit = window.AppData.helpers.hasEditPermission('inventory');
+
+            container.innerHTML = categorizedInventory.map(category => {
+                if (category.items.length === 0) return '';
+
+                const itemsHtml = category.items.map(item => {
+                    const status = window.AppData.helpers.getInventoryStatus(item);
+                    const statusHtml = getStatusHtml(status, item.stockStatusUpdatedAt);
+                    const orderStatusHtml = getOrderStatusHtml(item, canEdit);
+
+                    // If can edit, make count clickable; otherwise just display
+                    const countHtml = canEdit
+                        ? `<span class="inventory-count" onclick="openCountPopup(${item.id})" style="cursor: pointer;">${item.count}${item.unit}</span>`
+                        : `<span class="inventory-count">${item.count}${item.unit}</span>`;
+
+                    return `
+                        <tr>
+                            <td>${item.name}</td>
+                            <td>${countHtml}</td>
+                            <td>${statusHtml}</td>
+                            <td>${orderStatusHtml}</td>
+                            <td><span class="order-quantity">${item.orderQuantity}${item.unit}</span></td>
+                        </tr>
+                    `;
+                }).join('');
+
+                return `
+                    <section class="inventory-category">
+                        <h3 class="category-title">${category.name}</h3>
+                        <div class="inventory-wrapper">
+                            <table class="inventory-table">
+                                <colgroup>
+                                    <col class="col-name">
+                                    <col class="col-count">
+                                    <col class="col-status">
+                                    <col class="col-order">
+                                    <col class="col-qty">
+                                </colgroup>
+                                <thead>
+                                    <tr>
+                                        <th>商品名</th>
+                                        <th>在庫数</th>
+                                        <th>ステータス</th>
+                                        <th>発注</th>
+                                        <th>注文数</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${itemsHtml}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                `;
+            }).join('');
+        }
+
+        function getStatusHtml(status, updatedAt) {
+            let statusText = '';
+            let statusClass = '';
+
+            if (status === 'critical') {
+                statusText = '要発注';
+                statusClass = 'stock-status--critical';
+            } else if (status === 'low') {
+                statusText = '少ない';
+                statusClass = 'stock-status--low';
+            } else {
+                return '';
+            }
+
+            const dateHtml = updatedAt ? `<span class="status-date">${updatedAt}</span>` : '';
+            return `<span class="status-with-date"><span class="stock-status ${statusClass}">${statusText}</span>${dateHtml}</span>`;
+        }
+
+        function getOrderStatusHtml(item, canEdit = true) {
+            const isOrdering = item.orderStatus === 'ordering';
+            const isArrived = item.orderStatus === 'arrived';
+            const dateHtml = item.orderStatusUpdatedAt ? `<span class="status-date">${item.orderStatusUpdatedAt}</span>` : '';
+
+            if (!canEdit) {
+                // Read-only display
+                const statusText = isOrdering ? '発注中' : '届いた';
+                return `
+                    <span class="status-with-date">
+                        <span>${statusText}</span>
+                        ${dateHtml}
+                    </span>
+                `;
+            }
+
+            return `
+                <span class="status-with-date">
+                    <select class="order-status-select ${isOrdering ? 'ordering' : ''}" 
+                            onchange="updateOrderStatus(${item.id}, this.value)">
+                        <option value="arrived" ${isArrived ? 'selected' : ''}>届いた</option>
+                        <option value="ordering" ${isOrdering ? 'selected' : ''}>発注中</option>
+                    </select>
+                    ${dateHtml}
+                </span>
+            `;
+        }
+
+        function openCountPopup(itemId) {
+            selectedItem = window.AppData.inventory.find(i => i.id === itemId);
+            if (!selectedItem) return;
+
+            document.getElementById('popupTitle').textContent = selectedItem.name;
+            document.getElementById('popupCurrentCount').textContent = `現在: ${selectedItem.count} ${selectedItem.unit}`;
+            document.getElementById('newCount').value = selectedItem.count;
+
+            window.App.showPopup('inventoryPopup');
+        }
+
+        function updateInventoryCount() {
+            if (!selectedItem) return;
+
+            const newCount = parseInt(document.getElementById('newCount').value);
+            if (isNaN(newCount) || newCount < 0) {
+                alert('正しい数値を入力してください');
+                return;
+            }
+
+            selectedItem.count = newCount;
+
+            // ステータス更新時の日付を記録
+            const today = new Date();
+            const dateStr = `${today.getMonth() + 1}/${today.getDate()}`;
+            selectedItem.stockStatusUpdatedAt = dateStr;
+
+            window.App.hidePopup('inventoryPopup');
+            renderInventory();
+        }
+
+        function updateOrderStatus(itemId, newStatus) {
+            const item = window.AppData.inventory.find(i => i.id === itemId);
+            if (!item) return;
+
+            item.orderStatus = newStatus;
+
+            // 発注中・届いた両方で日付を記録
+            const today = new Date();
+            item.orderStatusUpdatedAt = `${today.getMonth() + 1}/${today.getDate()}`;
+
+            renderInventory();
+        }
+
+        document.addEventListener('DOMContentLoaded', renderInventory);
+    </script>
+</body>
+
+</html>

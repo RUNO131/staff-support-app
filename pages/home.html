@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="お知らせ一覧 - スタッフサポートアプリ">
+    <title>ホーム・お知らせ | スタッフサポート</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body>
+    <div class="page-container">
+        <!-- Header -->
+        <header class="header">
+            <button class="hamburger-btn" id="hamburgerBtn" aria-label="メニューを開く">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <h1 class="header-title">ホーム・お知らせ</h1>
+            <div class="header-action" style="visibility: hidden;">
+                <span></span>
+            </div>
+        </header>
+
+        <!-- Menu Overlay -->
+        <div class="menu-overlay" id="menuOverlay"></div>
+
+        <!-- Slide Menu -->
+        <nav class="slide-menu" id="slideMenu">
+            <div class="menu-header">
+                <h2>メニュー</h2>
+            </div>
+            <ul class="menu-nav">
+                <li>
+                    <a href="home.html" class="menu-item active">
+                        <span class="menu-icon">📢</span>
+                        <span>ホーム・お知らせ</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="manual.html" class="menu-item">
+                        <span class="menu-icon">📖</span>
+                        <span>マニュアル</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="inventory.html" class="menu-item">
+                        <span class="menu-icon">📦</span>
+                        <span>在庫管理</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="about.html" class="menu-item">
+                        <span class="menu-icon">👥</span>
+                        <span>われわれ</span>
+                    </a>
+                </li>
+                <li class="admin-menu-item" style="display: none;">
+                    <a href="admin/dashboard.html" class="menu-item">
+                        <span class="menu-icon">⚙️</span>
+                        <span>管理画面</span>
+                    </a>
+                </li>
+                <li class="menu-divider"></li>
+                <li>
+                    <a href="#" class="menu-item" onclick="handleLogout(); return false;">
+                        <span class="menu-icon">🚪</span>
+                        <span>ログアウト</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Welcome Section -->
+        <section class="welcome-section">
+            <p class="welcome-message" id="welcomeMessage">ようこそ</p>
+            <div class="company-logo-container">
+                <img id="companyLogo" src="../images/company-logo.png" alt="会社ロゴ" class="company-logo">
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <main class="page-content">
+            <div class="container">
+                <div id="announcementList" class="flex flex-col gap-md">
+                    <!-- Announcements will be rendered here -->
+                </div>
+            </div>
+        </main>
+
+        <!-- FAB for creating new announcement -->
+        <a href="announcement-create.html" class="fab" id="fabCreate" aria-label="新規お知らせ作成">
+            ＋
+        </a>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/mock-data.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        // Render announcements
+        function renderAnnouncements() {
+            const container = document.getElementById('announcementList');
+            const announcements = window.AppData.announcements.filter(a => !a.isDeleted);
+
+            // Sort by date (newest first)
+            announcements.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            container.innerHTML = announcements.map(announcement => {
+                const author = window.AppData.helpers.getStaffById(announcement.authorId);
+                const importanceClass = window.App.getImportanceClass(announcement.importance);
+
+                return `
+          <a href="announcement-detail.html?id=${announcement.id}" 
+             class="card card-clickable announcement-card ${importanceClass} animate-slide-up">
+            <div class="announcement-card__header">
+              <div class="announcement-card__author">${author.initial}</div>
+            </div>
+            <h3 class="announcement-card__title">${announcement.title}</h3>
+            <div class="announcement-card__readers">
+              <span class="announcement-card__readers-label">既読</span>
+              ${window.App.renderReaderAvatars(announcement.readBy)}
+            </div>
+          </a>
+        `;
+            }).join('');
+        }
+
+        // Set welcome message with logged-in user
+        function setWelcomeMessage() {
+            const user = window.AppAuth.getCurrentUser();
+            const welcomeEl = document.getElementById('welcomeMessage');
+            if (user && welcomeEl) {
+                welcomeEl.textContent = `ようこそ ${user.displayName}様`;
+            }
+        }
+
+        // Load company logo from settings (localStorage takes priority)
+        function loadCompanyLogo() {
+            const logoEl = document.getElementById('companyLogo');
+            if (!logoEl) return;
+
+            // Check localStorage first (admin-uploaded logo)
+            const savedLogo = localStorage.getItem('companyLogoUrl');
+            if (savedLogo) {
+                logoEl.src = savedLogo;
+                return;
+            }
+
+            // Fall back to default settings
+            const settings = window.AppData.settings;
+            if (settings && settings.companyLogoUrl) {
+                logoEl.src = settings.companyLogoUrl;
+            }
+        }
+
+        // Show admin menu items for admin/manager users
+        function showAdminMenu() {
+            if (window.AppAuth.isAdmin()) {
+                document.querySelectorAll('.admin-menu-item').forEach(el => {
+                    el.style.display = 'block';
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check login status
+            if (!window.AppAuth.isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            setWelcomeMessage();
+            loadCompanyLogo();
+            showAdminMenu();
+            renderAnnouncements();
+        });
+    </script>
+</body>
+
+</html>

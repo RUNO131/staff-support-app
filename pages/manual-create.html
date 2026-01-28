@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="マニュアル作成 - スタッフサポートアプリ">
+    <title>マニュアル作成 | スタッフサポート</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+    <style>
+        /* サムネイルプレビュー */
+        .thumbnail-upload-area {
+            display: flex;
+            gap: var(--spacing-md);
+            align-items: flex-start;
+        }
+
+        .thumbnail-preview {
+            width: 120px;
+            height: 90px;
+            border-radius: var(--radius-md);
+            background: var(--color-border-light);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed var(--color-border);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .thumbnail-preview:hover {
+            border-color: var(--color-accent);
+        }
+
+        .thumbnail-preview.has-image {
+            border-style: solid;
+            border-color: transparent;
+        }
+
+        .thumbnail-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .thumbnail-preview__placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--color-text-muted);
+            font-size: var(--font-size-xs);
+        }
+
+        .thumbnail-preview__placeholder-icon {
+            font-size: 1.5rem;
+        }
+
+        .thumbnail-actions {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .thumbnail-actions button {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            font-size: var(--font-size-sm);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            background: var(--color-surface);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .thumbnail-actions button:hover {
+            background: var(--color-border-light);
+        }
+
+        #thumbnailInput {
+            display: none;
+        }
+
+        /* ファイル添付エリア */
+        .file-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-sm);
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--color-surface);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--radius-md);
+        }
+
+        .file-item__icon {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--color-border-light);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+        }
+
+        .file-item__name {
+            flex: 1;
+            font-size: var(--font-size-sm);
+            color: var(--color-text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-item__remove {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--color-border-light);
+            color: var(--color-text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: none;
+            transition: all var(--transition-fast);
+        }
+
+        .file-item__remove:hover {
+            background: var(--color-danger);
+            color: white;
+        }
+
+        .file-add-btn {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border: 2px dashed var(--color-border);
+            border-radius: var(--radius-md);
+            background: transparent;
+            color: var(--color-text-muted);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .file-add-btn:hover {
+            border-color: var(--color-accent);
+            color: var(--color-accent);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* 作成確定ボタン */
+        .submit-btn {
+            width: 100%;
+            padding: var(--spacing-md);
+            background: var(--color-accent);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color var(--transition-fast);
+            margin-top: var(--spacing-lg);
+        }
+
+        .submit-btn:hover {
+            background: var(--color-accent-light);
+        }
+
+        /* グループ選択のスタイル強調 */
+        .group-select {
+            padding: var(--spacing-md);
+            font-size: var(--font-size-base);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            background: var(--color-surface);
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-container">
+        <!-- Header -->
+        <header class="header">
+            <button class="header-action" onclick="window.App.goBack()" aria-label="戻る">
+                ←
+            </button>
+            <h1 class="header-title" id="pageTitle">新規マニュアル</h1>
+            <div class="header-action" style="visibility: hidden;"></div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="page-content">
+            <div class="container">
+                <form id="manualForm">
+                    <!-- 1. タイトル入力欄 -->
+                    <div class="form-group">
+                        <label class="form-label" for="title">タイトル <span
+                                style="color: var(--color-danger);">*</span></label>
+                        <input type="text" id="title" class="form-input" placeholder="タイトルを入力" required>
+                    </div>
+
+                    <!-- 2. サブタイトル入力欄 -->
+                    <div class="form-group">
+                        <label class="form-label" for="subtitle">サブタイトル（任意）</label>
+                        <input type="text" id="subtitle" class="form-input" placeholder="内容の要約・補足説明">
+                    </div>
+
+                    <!-- 3. グループ選択 -->
+                    <div class="form-group">
+                        <label class="form-label" for="groupSelect">グループ</label>
+                        <select id="groupSelect" class="group-select">
+                            <option value="施術・トーク">施術・トーク</option>
+                            <option value="日常業務">日常業務</option>
+                            <option value="オープン・締め">オープン・締め</option>
+                        </select>
+                    </div>
+
+                    <!-- 4. サムネイル画像 -->
+                    <div class="form-group">
+                        <label class="form-label">サムネイル画像（任意）</label>
+                        <div class="thumbnail-upload-area">
+                            <div class="thumbnail-preview" id="thumbnailPreview"
+                                onclick="document.getElementById('thumbnailInput').click()">
+                                <div class="thumbnail-preview__placeholder" id="thumbnailPlaceholder">
+                                    <span class="thumbnail-preview__placeholder-icon">📷</span>
+                                    <span>画像を選択</span>
+                                </div>
+                            </div>
+                            <div class="thumbnail-actions">
+                                <button type="button"
+                                    onclick="document.getElementById('thumbnailInput').click()">変更</button>
+                                <button type="button" onclick="removeThumbnail()">削除</button>
+                            </div>
+                        </div>
+                        <input type="file" id="thumbnailInput" accept="image/*">
+                    </div>
+
+                    <!-- 5. 本文入力欄 -->
+                    <div class="form-group">
+                        <label class="form-label" for="body">本文</label>
+                        <textarea id="body" class="form-textarea" placeholder="本文を入力（改行可）" rows="12"></textarea>
+                    </div>
+
+                    <!-- 6. 添付ファイル追加 -->
+                    <div class="form-group">
+                        <label class="form-label">添付ファイル（Excel / Word など）</label>
+                        <div class="file-list" id="fileList">
+                            <!-- Files will be rendered here -->
+                        </div>
+                        <button type="button" class="file-add-btn" id="fileAddBtn">
+                            <span>📎</span>
+                            <span>ファイルを追加</span>
+                        </button>
+                        <input type="file" id="fileInput" accept=".xlsx,.xls,.docx,.doc,.pdf,.txt" multiple>
+                    </div>
+
+                    <!-- 7. 作成確定ボタン -->
+                    <button type="button" class="submit-btn" onclick="saveManual()">作成する</button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/mock-data.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        let editingManual = null;
+        let attachedFiles = [];
+        let thumbnailData = null;
+
+        function getManualId() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('id') ? parseInt(params.get('id')) : null;
+        }
+
+        function initForm() {
+            const id = getManualId();
+
+            // Populate category select
+            const groupSelect = document.getElementById('groupSelect');
+            const categories = window.AppData.helpers.getManualCategories();
+            groupSelect.innerHTML = categories.map(cat =>
+                `<option value="${cat.id}">${cat.name}</option>`
+            ).join('');
+
+            if (id) {
+                // Edit mode
+                editingManual = window.AppData.helpers.getManualById(id);
+                if (editingManual) {
+                    document.getElementById('pageTitle').textContent = 'マニュアル編集';
+                    document.getElementById('title').value = editingManual.title;
+                    document.getElementById('subtitle').value = editingManual.subtitle || '';
+                    document.getElementById('body').value = editingManual.body;
+
+                    // Set group selection by ID
+                    groupSelect.value = editingManual.categoryId;
+
+                    // Load existing thumbnail
+                    if (editingManual.thumbnail) {
+                        thumbnailData = editingManual.thumbnail;
+                        showThumbnailPreview(thumbnailData);
+                    }
+
+                    // Load existing attachments if any
+                    if (editingManual.attachments) {
+                        attachedFiles = [...editingManual.attachments];
+                        renderFileList();
+                    }
+                }
+            }
+
+            // Thumbnail upload
+            document.getElementById('thumbnailInput').addEventListener('change', handleThumbnailUpload);
+
+            // File upload
+            document.getElementById('fileAddBtn').addEventListener('click', () => {
+                document.getElementById('fileInput').click();
+            });
+
+            document.getElementById('fileInput').addEventListener('change', handleFileUpload);
+        }
+
+        function handleThumbnailUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    thumbnailData = event.target.result;
+                    showThumbnailPreview(thumbnailData);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function showThumbnailPreview(src) {
+            const preview = document.getElementById('thumbnailPreview');
+            const placeholder = document.getElementById('thumbnailPlaceholder');
+
+            placeholder.style.display = 'none';
+
+            // Remove existing image if any
+            const existingImg = preview.querySelector('img');
+            if (existingImg) {
+                existingImg.remove();
+            }
+
+            const img = document.createElement('img');
+            img.src = src;
+            preview.appendChild(img);
+            preview.classList.add('has-image');
+        }
+
+        function removeThumbnail() {
+            thumbnailData = null;
+            const preview = document.getElementById('thumbnailPreview');
+            const placeholder = document.getElementById('thumbnailPlaceholder');
+
+            const img = preview.querySelector('img');
+            if (img) {
+                img.remove();
+            }
+
+            placeholder.style.display = 'flex';
+            preview.classList.remove('has-image');
+
+            // Reset input
+            document.getElementById('thumbnailInput').value = '';
+        }
+
+        function handleFileUpload(e) {
+            const files = e.target.files;
+
+            Array.from(files).forEach(file => {
+                attachedFiles.push({
+                    id: Date.now() + Math.random(),
+                    name: file.name,
+                    type: getFileType(file.name),
+                    size: file.size
+                });
+            });
+
+            renderFileList();
+
+            // Reset input
+            e.target.value = '';
+        }
+
+        function getFileType(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            const typeMap = {
+                'xlsx': 'Excel',
+                'xls': 'Excel',
+                'docx': 'Word',
+                'doc': 'Word',
+                'pdf': 'PDF',
+                'txt': 'Text'
+            };
+            return typeMap[ext] || 'File';
+        }
+
+        function getFileIcon(type) {
+            const iconMap = {
+                'Excel': '📊',
+                'Word': '📝',
+                'PDF': '📄',
+                'Text': '📃'
+            };
+            return iconMap[type] || '📎';
+        }
+
+        function renderFileList() {
+            const container = document.getElementById('fileList');
+
+            container.innerHTML = attachedFiles.map((file, index) => `
+        <div class="file-item">
+          <div class="file-item__icon">${getFileIcon(file.type)}</div>
+          <span class="file-item__name">${file.name}</span>
+          <button type="button" class="file-item__remove" onclick="removeFile(${index})">×</button>
+        </div>
+      `).join('');
+        }
+
+        function removeFile(index) {
+            attachedFiles.splice(index, 1);
+            renderFileList();
+        }
+
+        function saveManual() {
+            const title = document.getElementById('title').value.trim();
+            const subtitle = document.getElementById('subtitle').value.trim();
+            const categoryId = parseInt(document.getElementById('groupSelect').value);
+            const body = document.getElementById('body').value.trim();
+
+            if (!title) {
+                alert('タイトルを入力してください');
+                return;
+            }
+
+            const now = new Date().toISOString();
+
+            if (editingManual) {
+                // Update existing
+                editingManual.title = title;
+                editingManual.subtitle = subtitle || null;
+                editingManual.thumbnail = thumbnailData;
+                editingManual.categoryId = categoryId;
+                editingManual.body = body;
+                editingManual.attachments = attachedFiles;
+                editingManual.lastUpdatedAt = now;
+            } else {
+                // Get max order in category
+                const categoryManuals = window.AppData.manuals.filter(m => m.categoryId === categoryId && !m.isDeleted);
+                const maxOrder = categoryManuals.length > 0
+                    ? Math.max(...categoryManuals.map(m => m.orderInCategory || 0))
+                    : 0;
+
+                // Create new
+                const nextId = Math.max(0, ...window.AppData.manuals.map(m => m.id)) + 1;
+                const newManual = {
+                    id: nextId,
+                    title,
+                    subtitle: subtitle || null,
+                    thumbnail: thumbnailData,
+                    categoryId: categoryId,
+                    body,
+                    attachments: attachedFiles,
+                    orderInCategory: maxOrder + 1,
+                    lastUpdatedAt: now,
+                    isDeleted: false
+                };
+                window.AppData.manuals.push(newManual);
+            }
+
+            window.location.href = 'manual.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', initForm);
+    </script>
+</body>
+
+</html>

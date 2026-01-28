@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="管理画面 - スタッフサポートアプリ">
+    <title>管理画面 | スタッフサポート</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../../css/styles.css">
+    <style>
+        .admin-header {
+            background: linear-gradient(135deg, var(--color-accent), var(--color-accent-light));
+            color: white;
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+        }
+
+        .admin-header__title {
+            font-size: var(--font-size-xl);
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .admin-header__user {
+            font-size: var(--font-size-sm);
+            opacity: 0.9;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-md);
+        }
+
+        .admin-card {
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-fast);
+            border: 2px solid transparent;
+        }
+
+        .admin-card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--color-accent);
+            transform: translateY(-2px);
+        }
+
+        .admin-card__icon {
+            font-size: 2rem;
+        }
+
+        .admin-card__title {
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .admin-card__description {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-muted);
+        }
+
+        .admin-card--disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .logout-section {
+            margin-top: var(--spacing-xl);
+            text-align: center;
+        }
+
+        .logout-btn {
+            color: var(--color-text-muted);
+            font-size: var(--font-size-sm);
+            text-decoration: underline;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            color: var(--color-danger);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-sm);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .back-link:hover {
+            color: var(--color-accent);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-container">
+        <!-- Header -->
+        <header class="header">
+            <button class="header-action" onclick="window.location.href='../home.html'" aria-label="戻る">
+                ←
+            </button>
+            <h1 class="header-title">管理画面</h1>
+            <div class="header-action" style="visibility: hidden;">
+                <span></span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="page-content">
+            <div class="container">
+                <!-- Admin Header -->
+                <div class="admin-header">
+                    <h2 class="admin-header__title">管理画面</h2>
+                    <p class="admin-header__user" id="adminUser">ログイン中</p>
+                </div>
+
+                <!-- Admin Menu Grid -->
+                <div class="admin-grid">
+                    <a href="announcements.html" class="admin-card">
+                        <span class="admin-card__icon">📢</span>
+                        <span class="admin-card__title">お知らせ管理</span>
+                        <span class="admin-card__description">作成・編集・削除</span>
+                    </a>
+
+                    <a href="manuals.html" class="admin-card">
+                        <span class="admin-card__icon">📖</span>
+                        <span class="admin-card__title">マニュアル管理</span>
+                        <span class="admin-card__description">作成・編集・並び順</span>
+                    </a>
+
+                    <a href="inventory-settings.html" class="admin-card">
+                        <span class="admin-card__icon">📦</span>
+                        <span class="admin-card__title">在庫設定</span>
+                        <span class="admin-card__description">商品追加・しきい値</span>
+                    </a>
+
+                    <a href="about-edit.html" class="admin-card">
+                        <span class="admin-card__icon">👥</span>
+                        <span class="admin-card__title">われわれ編集</span>
+                        <span class="admin-card__description">理念・担当者</span>
+                    </a>
+
+                    <a href="users.html" class="admin-card">
+                        <span class="admin-card__icon">👤</span>
+                        <span class="admin-card__title">ユーザー管理</span>
+                        <span class="admin-card__description">権限設定</span>
+                    </a>
+
+                    <a href="../settings.html" class="admin-card">
+                        <span class="admin-card__icon">⚙️</span>
+                        <span class="admin-card__title">アプリ設定</span>
+                        <span class="admin-card__description">ロゴ変更など</span>
+                    </a>
+                </div>
+
+                <!-- Logout -->
+                <div class="logout-section">
+                    <button class="logout-btn" onclick="logout()">ログアウト</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../../js/auth.js"></script>
+    <script>
+        // Check admin access
+        function checkAccess() {
+            if (!window.AppAuth.isLoggedIn()) {
+                window.location.href = '../login.html';
+                return false;
+            }
+            if (!window.AppAuth.isAdmin()) {
+                window.location.href = '../home.html';
+                return false;
+            }
+            return true;
+        }
+
+        // Display user info
+        function displayUserInfo() {
+            const user = window.AppAuth.getCurrentUser();
+            if (user) {
+                document.getElementById('adminUser').textContent =
+                    `${user.displayName} としてログイン中`;
+            }
+        }
+
+        // Logout
+        function logout() {
+            if (confirm('ログアウトしますか？')) {
+                window.AppAuth.logout();
+                window.location.href = '../login.html';
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            if (checkAccess()) {
+                displayUserInfo();
+            }
+        });
+    </script>
+</body>
+
+</html>

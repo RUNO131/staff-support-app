@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ログイン - スタッフサポートアプリ">
+    <title>ログイン | スタッフサポート</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+    <style>
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-lg);
+            background: var(--color-bg);
+        }
+
+        .login-card {
+            background: var(--color-surface);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-2xl);
+            width: 100%;
+            max-width: 400px;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+
+        .login-logo {
+            max-width: 100px;
+            margin: 0 auto var(--spacing-lg);
+        }
+
+        .login-title {
+            font-size: var(--font-size-2xl);
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+            color: var(--color-text-primary);
+        }
+
+        .login-subtitle {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .line-login-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-sm);
+            width: 100%;
+            padding: var(--spacing-md) var(--spacing-lg);
+            background: #06C755;
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color var(--transition-fast);
+        }
+
+        .line-login-btn:hover {
+            background: #05B04C;
+        }
+
+        .line-icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* Demo Mode Styles */
+        .demo-notice {
+            margin-top: var(--spacing-xl);
+            padding: var(--spacing-md);
+            background: rgba(92, 107, 192, 0.1);
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-sm);
+            color: var(--color-accent);
+        }
+
+        .demo-notice__title {
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        /* User Selection Modal for Demo */
+        .user-select-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-md);
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-normal);
+            z-index: 300;
+        }
+
+        .user-select-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .user-select-modal {
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            width: 100%;
+            max-width: 360px;
+            transform: scale(0.9);
+            transition: transform var(--transition-normal);
+        }
+
+        .user-select-overlay.active .user-select-modal {
+            transform: scale(1);
+        }
+
+        .user-select-title {
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+            text-align: center;
+        }
+
+        .user-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .user-option {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+            background: var(--color-bg);
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .user-option:hover {
+            border-color: var(--color-accent);
+            background: var(--color-surface);
+        }
+
+        .user-option__avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, var(--color-accent-light), var(--color-accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .user-option__info {
+            flex: 1;
+            text-align: left;
+        }
+
+        .user-option__name {
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .user-option__role {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-muted);
+        }
+
+        .cancel-btn {
+            width: 100%;
+            margin-top: var(--spacing-md);
+            padding: var(--spacing-sm);
+            background: var(--color-border-light);
+            border: none;
+            border-radius: var(--radius-md);
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: background-color var(--transition-fast);
+        }
+
+        .cancel-btn:hover {
+            background: var(--color-border);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <!-- Logo -->
+            <img id="companyLogo" src="../images/company-logo.png" alt="ロゴ" class="login-logo">
+
+            <!-- Title -->
+            <h1 class="login-title">スタッフサポート</h1>
+            <p class="login-subtitle">業務をサポートするアプリです</p>
+
+            <!-- LINE Login Button -->
+            <button class="line-login-btn" id="lineLoginBtn">
+                <svg class="line-icon" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M12 2C6.48 2 2 5.82 2 10.5c0 3.64 3.19 6.72 7.5 7.86v3.14c0 .1.04.19.11.26.07.07.17.11.26.11.07 0 .14-.02.21-.05l5.84-3.89c3.89-.94 6.08-3.89 6.08-7.43C22 5.82 17.52 2 12 2z" />
+                </svg>
+                LINEでログイン
+            </button>
+
+            <!-- Demo Notice -->
+            <div class="demo-notice">
+                <div class="demo-notice__title">🔧 デモモード</div>
+                <p>現在デモモードで動作しています。<br>ボタンをクリックするとユーザーを選択できます。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Selection Modal (Demo Mode) -->
+    <div class="user-select-overlay" id="userSelectOverlay">
+        <div class="user-select-modal">
+            <h2 class="user-select-title">ログインするユーザーを選択</h2>
+            <div class="user-list" id="userList">
+                <!-- Users will be rendered here -->
+            </div>
+            <button class="cancel-btn" onclick="hideUserSelect()">キャンセル</button>
+        </div>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script>
+        // Get redirect URL from query params
+        function getRedirectUrl() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('redirect') || 'home.html';
+        }
+
+        // Show user selection modal
+        function showUserSelect() {
+            document.getElementById('userSelectOverlay').classList.add('active');
+        }
+
+        // Hide user selection modal
+        function hideUserSelect() {
+            document.getElementById('userSelectOverlay').classList.remove('active');
+        }
+
+        // Get role display name
+        function getRoleDisplayName(role) {
+            const roles = {
+                'admin': '管理者',
+                'manager': 'マネージャー',
+                'staff': 'スタッフ'
+            };
+            return roles[role] || role;
+        }
+
+        // Render user list for demo selection
+        function renderUserList() {
+            const users = window.AppAuth.getMockUsers();
+            const container = document.getElementById('userList');
+
+            container.innerHTML = users.map(user => `
+                <div class="user-option" onclick="selectUser('${user.lineUserId}')">
+                    <div class="user-option__avatar">${user.displayName.charAt(0)}</div>
+                    <div class="user-option__info">
+                        <div class="user-option__name">${user.displayName}</div>
+                        <div class="user-option__role">${getRoleDisplayName(user.role)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Select user and login
+        function selectUser(lineUserId) {
+            if (window.AppAuth.demoLogin(lineUserId)) {
+                window.location.href = getRedirectUrl();
+            } else {
+                alert('ログインに失敗しました');
+            }
+        }
+
+        // Load company logo from settings
+        function loadCompanyLogo() {
+            const savedLogo = localStorage.getItem('companyLogoUrl');
+            const logoEl = document.getElementById('companyLogo');
+            if (savedLogo && logoEl) {
+                logoEl.src = savedLogo;
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // If already logged in, redirect
+            if (window.AppAuth.isLoggedIn()) {
+                window.location.href = getRedirectUrl();
+                return;
+            }
+
+            loadCompanyLogo();
+            renderUserList();
+
+            // LINE login button handler
+            document.getElementById('lineLoginBtn').addEventListener('click', showUserSelect);
+        });
+
+        // Close modal on overlay click
+        document.getElementById('userSelectOverlay').addEventListener('click', (e) => {
+            if (e.target.id === 'userSelectOverlay') {
+                hideUserSelect();
+            }
+        });
+    </script>
+</body>
+
+</html>
